@@ -26,14 +26,32 @@
 /* Keep the videos and scrubber still when the difference replay starts. */
 #comparison [data-mode=edits] .cap small{visibility:hidden}
 #film-comparison{margin-top:48px}
-#film-comparison .sub{margin-top:0}
+#film-comparison .sub{margin-top:4px;max-width:none}
 #film-comparison .tri{grid-template-columns:repeat(2,minmax(0,1fr))}
 #film-comparison .comparison-frame{position:relative}
 #film-comparison .mk{display:none}
 #film-comparison [data-mode=edits] .tri:not(.loading) .mk{display:block}
+#film-comparison .mk .new{stroke:#ff6656}
+#film-comparison .mk .dot{fill:#b32a24}
 #film-comparison .map-note{color:var(--t2)}
+.evidence{margin-top:16px;border-top:1px solid var(--b);padding-top:14px}
+.finding{display:flex;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.finding p{margin:0;font-size:15px;line-height:1.45;color:var(--t1)}
+.finding strong,.evidence figcaption span:last-child{color:#ac271e}
+.finding button{flex:none;gap:3px;padding:7px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+.finding button:not(:disabled):hover{background:var(--s2)}
+.finding button:disabled{cursor:default}
+.evidence figure{margin:0;position:relative}
+.evidence img{width:100%;height:auto;display:block;border-radius:var(--r2)}
+.evidence figcaption{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:6px;
+  font-size:clamp(11px,2.8vw,14px);font-weight:600}
+.evidence figcaption span:nth-child(2){color:var(--a2)}
+.evidence figure::before,.evidence figure::after{content:"";position:absolute;top:0;left:33.333%;width:3px;
+  bottom:0;background:white;transform:translateX(-50%);pointer-events:none}
+.evidence figure::after{left:66.667%}
 #film-comparison .takes a{grid-template-columns:minmax(60px,38%) 1fr;align-items:center;gap:12px;text-align:left}
-#film-comparison .ex:fullscreen>*{width:min(100%,(100dvh - 230px)*2.65)}
+#film-comparison .ex:fullscreen>*{width:min(100%,max(340px,(100dvh - 320px)*1.67))}
+#film-comparison .ex:fullscreen{justify-content:safe center}
 @media(max-width:900px){
   .gallery{grid-template-columns:minmax(0,1fr);gap:10px}
   .gallery .takes{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -56,6 +74,8 @@
   #film-comparison .mk rect{stroke-width:7;stroke-dasharray:17 14}
   #film-comparison .mk circle{r:22px}
   #film-comparison .mk .x{scale:1.35}
+  .finding{flex-wrap:wrap;gap:8px}
+  .finding p{font-size:14px}
   #film-comparison .ex:fullscreen>*{width:100%}
 }
 @media(max-width:440px){
