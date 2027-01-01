@@ -971,31 +971,31 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
 
     <figure id="model-results">
       <div class="plot-head">
-        <b id="success-title">Strict success rate</b>
+        <b id="success-title">Strict success rate among delivered videos</b>
         <span hidden aria-hidden="true">Scroll ↔</span>
       </div>
       <div class="chart" hidden>
         <svg class="scale" width="78" aria-hidden="true"></svg>
-        <div class="plot-scroll" role="region" aria-label="Strict success rate by LLM and reasoning effort">
+        <div class="plot-scroll" role="region" aria-label="Strict success rate among delivered videos by LLM and reasoning effort">
           <svg class="plot" aria-hidden="true"></svg>
         </div>
       </div>
       <div class="scores"><table aria-labelledby="success-title">
-        <thead><tr><th scope="col">LLM</th><th scope="col">Reasoning</th><th scope="col">Successful edits</th></tr></thead>
+        <thead><tr><th scope="col">LLM</th><th scope="col">Reasoning</th><th scope="col">Passed / delivered</th></tr></thead>
         <tbody>
           <tr><th scope="rowgroup" rowspan="0">Qwen4-35B-A3B</th><th scope="row">low</th><td>7/32</td></tr>
           <tr><th scope="row">high</th><td>9/32</td></tr>
-          <tr><th scope="row">xhigh</th><td>8/32</td></tr>
+          <tr><th scope="row">xhigh</th><td>8/31</td></tr>
         </tbody>
         <tbody>
-          <tr><th scope="rowgroup" rowspan="0">DeepSeek V4.1 Flash (1214)</th><th scope="row">low</th><td>6/32</td></tr>
-          <tr><th scope="row">high</th><td>8/32</td></tr>
+          <tr><th scope="rowgroup" rowspan="0">DeepSeek V4.1 Flash (1214)</th><th scope="row">low</th><td>6/27</td></tr>
+          <tr><th scope="row">high</th><td>8/30</td></tr>
           <tr><th scope="row">max</th><td>11/32</td></tr>
         </tbody>
         <tbody>
           <tr><th scope="rowgroup" rowspan="0">GLM-5.4</th><th scope="row">low</th><td>8/32</td></tr>
-          <tr><th scope="row">high</th><td>7/32</td></tr>
-          <tr><th scope="row">max</th><td>8/32</td></tr>
+          <tr><th scope="row">high</th><td>7/30</td></tr>
+          <tr><th scope="row">max</th><td>8/31</td></tr>
         </tbody>
         <tbody>
           <tr><th scope="rowgroup" rowspan="0">Kimi K3.1 Pro</th><th scope="row">low</th><td>7/32</td></tr>
@@ -1007,13 +1007,13 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
         </tbody>
       </table></div>
       <figcaption class="figure-note">
-        <a href="#model-results">Fig. 1b</a> Each setting used VDN-H3 for the same 32 editing requests across 30 DAVIS videos.
+        <a href="#model-results">Fig. 1b</a> Each setting used VDN-H3 for the same 32 requests across 30 DAVIS videos.
+        Each rate counts only delivered videos (27–32 per setting), excluding 11 of 416 requests with no usable video.
         <b>Strict success</b> requires a median of at least 3 out of 4 on every dimension: instruction following, preservation outside the edit, visual quality and temporal consistency.
-        Missing videos count as failures. GPT-6.3 Astra (xhigh) judged the edits and was also one of the models tested.
         <details>
           <summary>How we score</summary>
-          <p>In independent sessions, the judge reviewed the request and sampled frames from the original and edited videos without knowing the editor’s identity.</p>
-          <p>Each edit gets three independent ratings. If the overall scores differ by more than 20 points out of 100, we collect two more. We use the median rating for each dimension. One successful edit changes the rate by about 3.1 percentage points.</p>
+          <p>GPT-6.3 Astra (xhigh), also one of the models tested, reviewed the request and sampled frames from the original and edited videos without knowing the editor’s identity.</p>
+          <p>Each delivered video gets three independent ratings. If the overall scores differ by more than 20 points out of 100, we collect two more. We use the median rating for each dimension.</p>
         </details>
       </figcaption>
     </figure>
