@@ -71,27 +71,7 @@ function setupShotGallery(card, changeShot) {
   return advance;
 }
 
-// [frame, left, top, right, bottom] on the clip's own clock, at a height of
-// 540. The Yongzheng regions extend to the bottom edge of the picture.
-const continuityTracks = {
-  shadow: [
-    [[39,520,418,712], [45,380,376,712], [51,192,364,564], [57,12,390,399],
-     [63,8,424,286], [69,8,448,202], [73,8,478,115]]
-  ],
-  costume: [
-    // The wrong robe changes color; the modern shirt is still visible at left.
-    [[12,46,311,610], [20,145,347,696], [29,264,366,712], [44,360,367,712],
-     [54,403,303,712], [65,445,311,712], [76,503,304,712]],
-    [[47,8,466,157], [53,8,415,174], [60,8,362,166], [72,8,365,165],
-     [80,8,348,128], [87,8,395,83]]
-  ],
-  cylinder: [
-    [[61,230,88,343,216], [63,244,90,364,243], [65,244,96,364,274],
-     [68,222,98,342,278], [70,208,100,328,284], [72,196,110,316,292],
-     [76,174,130,294,314]]
-  ]
-};
-
+// [frame, x, y, width, height] in the Seedance pane at a height of 540.
 function positionBox(box, points, frame) {
   const end = points.findIndex(p => p[0] >= frame);
   if (end < 0 || frame < points[0][0]) {
@@ -101,18 +81,19 @@ function positionBox(box, points, frame) {
   const a = points[Math.max(0, end - 1)], b = points[end];
   const t = end ? (frame - a[0]) / (b[0] - a[0]) : 0;
   const lerp = i => a[i] + (b[i] - a[i]) * t;
-  const left = lerp(1), top = lerp(2), right = lerp(3);
+  const left = Math.max(4, lerp(1)), top = lerp(2);
+  const right = Math.min(box.ownerSVGElement.viewBox.baseVal.width - 4, lerp(1) + lerp(3));
   box.removeAttribute('visibility');
   box.setAttribute('transform', `translate(${left} ${top})`);
   const rect = box.querySelector('rect');
   rect.setAttribute('width', right - left);
-  rect.setAttribute('height', (a.length > 4 ? lerp(4) : 532) - top);
+  rect.setAttribute('height', Math.min(536 - top, lerp(4)));
   const limit = box.ownerSVGElement.viewBox.baseVal.width - 22;
   box.querySelector('g').setAttribute('transform', `translate(${Math.min(right, limit) - left} 0)`);
 }
 
-// One file keeps all columns on the same clock. The second row is a difference
-// map for the first gallery and a clean, matched close-up for continuity fixes.
+// The first gallery stores a second row of differences. Failure clips have
+// just one row: FreeDirector, final Seedance attempt, original.
 document.querySelectorAll('#comparison .gallery').forEach(gallery => {
   gallery.prepend(document.getElementById('comparison-player').content.cloneNode(true));
   const card = gallery.querySelector('.ex');
@@ -122,12 +103,15 @@ document.querySelectorAll('#comparison .gallery').forEach(gallery => {
   const note = gallery.querySelector('[data-replay]');
   const freeze = gallery.querySelector('[data-freeze]');
   const markers = gallery.querySelector('.mk');
-  let fps = 24, tracks;
-  if (markers) {
+  const replay = note && setupCostReplay(note);
+  let fps = 24, run, lap = 0, showTotals = false;
+  if (replay) {
     media.querySelector('figure').remove();
+    media.querySelector('[data-score="seedance"]').remove();
     media.querySelector('.reva .cap').textContent = 'FreeDirector';
     media.querySelector('.comparison-frame').append(markers);
-    card.querySelector('[data-view="changes"]').textContent = 'Close-up';
+    card.querySelector('[data-view="changes"]').textContent = 'Original on left';
+    note.hidden = false;
     card.append(note);
   }
   const panes = [...card.querySelectorAll('canvas')].map(c => c.getContext('2d'));
@@ -142,14 +126,22 @@ document.querySelectorAll('#comparison .gallery').forEach(gallery => {
     scrub.style.setProperty('--p', 100 * scrub.value / scrub.max + '%');
   }
   function paint(index = Math.floor(video.currentTime * fps)) {
-    if (video.readyState < 2) return;
+    if (video.readyState < 2 || video.currentSrc !== video.src) return;
     media.classList.remove('loading');
-    const w = video.videoWidth / panes.length, h = video.videoHeight / 2;
-    const y = card.dataset.mode === 'changes' ? h : 0;
+    const w = video.videoWidth / 3, h = video.videoHeight / (replay ? 1 : 2);
+    const alternate = card.dataset.mode === 'changes';
+    const y = alternate && !replay ? h : 0;
     panes.forEach((ctx, i) => {
-      ctx.drawImage(video, i*w, y, w, h, 0, 0, ctx.canvas.width, ctx.canvas.height);
+      const col = replay && alternate && i === 0 ? 2 : i;
+      ctx.drawImage(video, col*w, y, w, h, 0, 0, ctx.canvas.width, ctx.canvas.height);
     });
-    if (markers && !y) tracks.forEach((points, i) => positionBox(markers.children[i], points, index));
+    if (replay) {
+      positionBox(markers.firstElementChild, run.track, index);
+      // Use the media clock for pause, scrub and background-tab handling.
+      // Finish the clocks partway through pass two, then hold the figures.
+      const progress = (lap + video.currentTime / video.duration) / 1.3;
+      replay.paint(showTotals ? 1 : progress);
+    }
     if (!scrubbing) mark(index);
   }
   if (video.requestVideoFrameCallback) {
@@ -162,10 +154,12 @@ document.querySelectorAll('#comparison .gallery').forEach(gallery => {
     video.addEventListener('timeupdate', () => paint());
   }
   video.addEventListener('loadedmetadata', () => {
-    if (markers) {
-      const w = video.videoWidth / 2, h = video.videoHeight / 2;
+    if (replay) {
+      const w = video.videoWidth / 3, h = video.videoHeight;
       panes.forEach(({canvas}) => { canvas.width = w; canvas.height = h; });
       markers.setAttribute('viewBox', `0 0 ${540 * w / h} 540`);
+      replay.totals.disabled = false;
+      if (showTotals) video.currentTime = (run.frame + .5) / fps;
     }
     scrub.max = Math.round(video.duration * fps) - 1;
     scrub.disabled = false;
@@ -182,7 +176,12 @@ document.querySelectorAll('#comparison .gallery').forEach(gallery => {
       if (e.name === 'NotAllowedError') { playing = false; sync(); }
     });
   }
-  press.addEventListener('click', () => { playing = !playing; sync(); });
+  press.addEventListener('click', () => {
+    // Play from a paused finding without winding the finished clocks back.
+    if (showTotals) lap = 1;
+    playing = !playing;
+    sync();
+  });
   scrub.addEventListener('input', () => {
     scrubbing = true;
     sync();
@@ -197,41 +196,61 @@ document.querySelectorAll('#comparison .gallery').forEach(gallery => {
   function setView(mode) {
     card.dataset.mode = mode;
     views.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === mode));
+    if (replay) {
+      const name = mode === 'edits' ? 'FreeDirector' : 'Original';
+      media.querySelector('.reva .cap').textContent = name;
+      panes[0].canvas.setAttribute('aria-label', name + ' video');
+    }
   }
   views.forEach(button => button.addEventListener('click', () => {
     setView(button.dataset.view);
     paint();
   }));
-  freeze?.addEventListener('click', () => {
+  function showSummary() {
     playing = false;
+    showTotals = true;
     sync();
+    replay.paint(1);
+  }
+  freeze?.addEventListener('click', () => {
+    showSummary();
     setView('edits');
-    const frame = Number(gallery.querySelector('.takes [aria-current]').dataset.frame);
-    mark(frame);
-    video.currentTime = (frame + .5) / fps;
+    mark(run.frame);
+    video.currentTime = (run.frame + .5) / fps;
+  });
+  replay?.totals.addEventListener('click', () => {
+    if (!note.querySelector('.cost-race').classList.contains('finished')) return showSummary();
+    lap = 0;
+    showTotals = false;
+    playing = true;
+    replay.paint(0);
+    video.currentTime = 0;
+    sync();
   });
 
   function describe(take) {
-    if (markers) {
-      fps = Number(take.dataset.fps || 25);
-      tracks = continuityTracks[take.dataset.track];
-      const box = markers.firstElementChild;
-      markers.replaceChildren(...tracks.map(() => box.cloneNode(true)));
-      note.querySelector('[data-repair]').textContent = take.dataset.method;
+    const model = card.querySelector('[data-model-label]');
+    if (replay) {
+      run = editRuns[take.dataset.track];
+      fps = run.fps;
+      lap = 0;
+      showTotals = !playing;
+      replay.load(run);
+      replay.paint(playing ? 0 : 1);
+      replay.totals.disabled = true;
+      model.textContent = 'Seedance 2.6';
+      media.querySelector('.comparison-frame canvas').setAttribute('aria-label', 'Seedance 2.6 final attempt');
+      note.querySelector('[data-source]').textContent = run.source;
       note.querySelector('[data-observation]').textContent = take.dataset.note;
-      const detail = note.querySelector('img');
-      detail.alt = take.dataset.alt;
-      detail.src = take.dataset.detail;
       freeze.disabled = true;
-      freeze.querySelector('span').textContent = `Pause at ${(take.dataset.frame / fps).toFixed(2)} s`;
+      card.querySelectorAll('.map-note').forEach(el => { el.hidden = true; });
+      return;
     }
     const masked = Boolean(take.dataset.freeDirector && take.dataset.seedance);
-    const model = card.querySelector('[data-model-label]');
-    model.title = take.dataset.model;
-    model.textContent = markers ? model.title : 'Seedance';
-    media.querySelector('.comparison-frame canvas').setAttribute('aria-label', `${model.title} result`);
+    model.textContent = take.dataset.model;
+    media.querySelector('.comparison-frame canvas').setAttribute('aria-label', `${take.dataset.model} result`);
     card.querySelectorAll('[data-mask]').forEach(el => { el.hidden = !masked; });
-    card.querySelector('[data-full-frame]').hidden = masked || !!markers;
+    card.querySelector('[data-full-frame]').hidden = masked;
     card.querySelectorAll('[data-score]').forEach(label => {
       label.hidden = !masked;
       label.textContent = masked ? take.dataset[label.dataset.score] + ' dB' : '';
@@ -249,11 +268,16 @@ document.querySelectorAll('#comparison .gallery').forEach(gallery => {
     sync();
   }
   const advance = setupShotGallery(card, select);
-  // Replay the second row of the same file before loading the next clip.
+  // Replay the difference map or hold the cost summary over the final video.
   video.addEventListener('ended', () => {
-    if (!video.ended) return;
-    if (card.dataset.mode === 'changes') return advance();
-    setView('changes');
+    if (!video.ended || scrubbing || !playing) return;
+    if (replay) {
+      if (lap === 1) return advance();
+      lap = 1;
+    } else {
+      if (card.dataset.mode === 'changes') return advance();
+      setView('changes');
+    }
     video.currentTime = 0;
     mark(0);
     sync();
@@ -264,5 +288,10 @@ document.querySelectorAll('#comparison .gallery').forEach(gallery => {
     else sync();
   }, {rootMargin:'-48px 0px 0px', threshold:.25}).observe(media);
   document.addEventListener('visibilitychange', sync);
-  reduced.addEventListener('change', () => { if (reduced.matches) { playing = false; sync(); } });
+  reduced.addEventListener('change', () => {
+    if (!reduced.matches) return;
+    if (replay) return showSummary();
+    playing = false;
+    sync();
+  });
 });

@@ -14,6 +14,7 @@
 .gallery .cmp[data-mode=slide]:fullscreen>*{width:min(100%,(100dvh - 150px)*1.75)}
 #comparison-title{text-wrap:balance}
 #comparison .takes{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+#comparison .takes a{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;align-content:start}
 #comparison .takes img{aspect-ratio:16/9}
 #comparison .ex-h h3{flex:1 1 340px;display:grid;align-content:center;min-height:2.8em;font-size:clamp(16px,2vw,18px);line-height:1.4;text-wrap:pretty}
 #comparison .ex:fullscreen>*{width:min(100%,(100dvh - 210px)*5.33);flex:none}
@@ -22,35 +23,50 @@
 #comparison canvas{display:block;width:100%;border-radius:var(--r);background:var(--s1)}
 #comparison .loading canvas{visibility:hidden}
 #comparison .cap{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-size:14px;font-weight:600}
-#comparison .cap small{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
-/* Keep the videos and scrubber still when the difference replay starts. */
-#comparison [data-mode=edits] .cap small{visibility:hidden}
+#comparison .cap small{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--t2)}
+#comparison .reva .cap small{color:var(--a2)}
+#comparison .film-cut>.sub{margin-top:4px;max-width:none;text-wrap:pretty}
+#comparison .film-cut>h3{color:var(--t1);margin:0}
 #film-comparison{margin-top:48px}
-#film-comparison .sub{margin-top:4px;max-width:none}
 #film-comparison .tri{grid-template-columns:repeat(2,minmax(0,1fr))}
+#film-comparison [data-mode=changes] .reva .cap{color:var(--t2)}
 #film-comparison .comparison-frame{position:relative}
-#film-comparison .mk{display:none}
-#film-comparison [data-mode=edits] .tri:not(.loading) .mk{display:block}
+#film-comparison .tri:not(.loading) .mk{display:block}
 #film-comparison .mk .new{stroke:#ff6656}
 #film-comparison .mk .dot{fill:#b32a24}
-#film-comparison .map-note{color:var(--t2)}
-.evidence{margin-top:16px;border-top:1px solid var(--b);padding-top:14px}
-.finding{display:flex;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
-.finding p{margin:0;font-size:15px;line-height:1.45;color:var(--t1)}
-.finding strong,.evidence figcaption span:last-child{color:#ac271e}
-.finding button{flex:none;gap:3px;padding:7px 10px;font-size:13px;font-variant-numeric:tabular-nums}
-.finding button:not(:disabled):hover{background:var(--s2)}
-.finding button:disabled{cursor:default}
-.evidence figure{margin:0;position:relative}
-.evidence img{width:100%;height:auto;display:block;border-radius:var(--r2)}
-.evidence figcaption{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:6px;
-  font-size:clamp(11px,2.8vw,14px);font-weight:600}
-.evidence figcaption span:nth-child(2){color:var(--a2)}
-.evidence figure::before,.evidence figure::after{content:"";position:absolute;top:0;left:33.333%;width:3px;
-  bottom:0;background:white;transform:translateX(-50%);pointer-events:none}
-.evidence figure::after{left:66.667%}
-#film-comparison .takes a{grid-template-columns:minmax(60px,38%) 1fr;align-items:center;gap:12px;text-align:left}
-#film-comparison .ex:fullscreen>*{width:min(100%,max(340px,(100dvh - 320px)*1.67))}
+.finding,.cost-heading,.cost-head{display:flex;align-items:center;justify-content:space-between;gap:4px 12px}
+.finding{margin:6px 0 10px}
+.finding p{margin:0;font-size:14px;line-height:1.45;text-wrap:pretty}
+.finding strong{color:#ac271e}
+.evidence button{padding:5px 0;border:0;background:none;color:var(--a2);font-size:13px;font-weight:600;cursor:pointer;flex:none}
+.evidence button:hover{text-decoration:underline;text-underline-offset:3px}
+.evidence button:disabled{color:var(--t3);cursor:default}
+.cost-heading{padding-top:9px;border-top:1px solid var(--b)}
+.cost-heading h4{margin:0;font-size:16px;letter-spacing:-.25px}
+.cost-heading [data-source]{color:var(--t3);font-size:13px;font-weight:400;letter-spacing:0;margin-left:10px}
+.cost-race{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:6px;font-variant-numeric:tabular-nums}
+.cost-lane{--ink:var(--a2);font-size:14px;line-height:1.4}
+.cost-lane+.cost-lane{--ink:#40516c;position:relative}
+.cost-lane+.cost-lane::before{content:"";position:absolute;inset:3px auto 3px -12px;border-left:1px solid var(--b)}
+.cost-head b,.clock{color:var(--ink)}
+.clock{font-size:22px;font-weight:600;letter-spacing:-.6px}
+.rounds{display:flex;gap:4px;margin:7px 0 9px}
+.rounds span{flex:1;height:6px;overflow:hidden;border-radius:2px;background:var(--s2)}
+.rounds span::before{content:"";display:block;height:100%;transform-origin:left;
+  background:var(--ink);transform:scaleX(var(--fill,0))}
+.rounds .unrun{background:none;border:1px dashed var(--b2)}
+.outcome{font-size:13px}
+.done .outcome{color:#217045;font-weight:600}
+.cost-lane+.done .outcome{color:#ac271e}
+.spend{color:var(--t1);font-weight:600}
+.cost-lane:not(.done) .spend{visibility:hidden}
+.cost-method{margin-top:12px;color:var(--t2);font-size:13px;line-height:1.45}
+.cost-method summary{cursor:pointer;width:fit-content}
+.cost-method summary:hover{color:var(--a2)}
+.cost-method p{margin:6px 0 0}
+#film-comparison .takes a{grid-template-columns:minmax(48px,38%) minmax(0,1fr);align-items:center;gap:8px;text-align:left}
+#film-comparison .takes img{object-fit:cover}
+#film-comparison .ex:fullscreen>*{width:min(100%,max(340px,(100dvh - 365px)*2.65))}
 #film-comparison .ex:fullscreen{justify-content:safe center}
 @media(max-width:900px){
   .gallery{grid-template-columns:minmax(0,1fr);gap:10px}
@@ -69,13 +85,21 @@
   #comparison .tri{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 6px}
   #comparison .wrap>.gallery .tri figure:first-of-type{grid-column:1/-1;width:min(100%,260px);justify-self:center}
   #comparison .cap{font-size:clamp(11px,3.5vw,14px);margin-bottom:4px}
-  #film-comparison .takes a{grid-template-columns:1fr;align-content:start;gap:6px;text-align:center;text-wrap:balance}
+  #film-comparison .takes a{grid-template-columns:minmax(0,1fr);gap:6px;text-align:center;text-wrap:balance}
   #film-comparison .cap{font-size:clamp(10px,3.3vw,14px)}
   #film-comparison .mk rect{stroke-width:7;stroke-dasharray:17 14}
   #film-comparison .mk circle{r:22px}
   #film-comparison .mk .x{scale:1.35}
-  .finding{flex-wrap:wrap;gap:8px}
-  .finding p{font-size:14px}
+  #comparison .cap small{font-size:12px}
+  .finding{display:block;margin:8px 0}
+  .finding p,.finding button,.cost-method{font-size:12px}
+  .cost-heading [data-source]{display:block;font-size:12px;margin:0}
+  .cost-race{gap:16px}
+  .cost-lane+.cost-lane::before{left:-8px}
+  .cost-head{display:grid;gap:1px}
+  .clock{font-size:20px}
+  .cost-head b,.spend,.outcome{font-size:12px}
+  .rounds{gap:2px;margin:4px 0 7px}
   #film-comparison .ex:fullscreen>*{width:100%}
 }
 @media(max-width:440px){
