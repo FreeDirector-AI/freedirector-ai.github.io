@@ -120,12 +120,12 @@ document.querySelectorAll('#comparison .gallery').forEach(gallery => {
   const video = card.querySelector('video');
   const first = gallery.querySelector('.takes [aria-current]');
   const note = gallery.querySelector('[data-replay]');
+  const freeze = gallery.querySelector('[data-freeze]');
   const markers = gallery.querySelector('.mk');
   let fps = 24, tracks;
   if (markers) {
     media.querySelector('figure').remove();
-    media.querySelector('.reva .cap').textContent = 'Our edit';
-    media.querySelector('.reva canvas').setAttribute('aria-label', 'Our edit');
+    media.querySelector('.reva .cap').textContent = 'FreeDirector';
     media.querySelector('.comparison-frame').append(markers);
     card.querySelector('[data-view="changes"]').textContent = 'Close-up';
     card.append(note);
@@ -169,6 +169,7 @@ document.querySelectorAll('#comparison .gallery').forEach(gallery => {
     }
     scrub.max = Math.round(video.duration * fps) - 1;
     scrub.disabled = false;
+    if (freeze) freeze.disabled = false;
   });
   video.addEventListener('loadeddata', () => paint());
   video.addEventListener('seeked', () => paint());
@@ -201,6 +202,14 @@ document.querySelectorAll('#comparison .gallery').forEach(gallery => {
     setView(button.dataset.view);
     paint();
   }));
+  freeze?.addEventListener('click', () => {
+    playing = false;
+    sync();
+    setView('edits');
+    const frame = Number(gallery.querySelector('.takes [aria-current]').dataset.frame);
+    mark(frame);
+    video.currentTime = (frame + .5) / fps;
+  });
 
   function describe(take) {
     if (markers) {
@@ -210,6 +219,11 @@ document.querySelectorAll('#comparison .gallery').forEach(gallery => {
       markers.replaceChildren(...tracks.map(() => box.cloneNode(true)));
       note.querySelector('[data-repair]').textContent = take.dataset.method;
       note.querySelector('[data-observation]').textContent = take.dataset.note;
+      const detail = note.querySelector('img');
+      detail.alt = take.dataset.alt;
+      detail.src = take.dataset.detail;
+      freeze.disabled = true;
+      freeze.querySelector('span').textContent = `Pause at ${(take.dataset.frame / fps).toFixed(2)} s`;
     }
     const masked = Boolean(take.dataset.freeDirector && take.dataset.seedance);
     const model = card.querySelector('[data-model-label]');

@@ -96,6 +96,8 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke
 @keyframes ear-r{0%,16%,52%,100%{transform:none}24%{transform:rotate(24deg)}32%{transform:rotate(-10deg)}40%{transform:rotate(14deg)}46%{transform:rotate(-5deg)}}
 @keyframes blink{0%,68%,80%,100%{transform:none}74%{transform:scaleY(.1)}}
 .ctas{display:flex;justify-content:center;gap:8px;margin-top:24px;flex-wrap:wrap}
+.repo-link{gap:9px;padding:10px 19px;border-radius:24px;background:var(--t1);color:white;font-weight:600}
+.repo-link:hover,.repo-link:focus-visible{background:#38383d;color:white}
 .reel{margin:40px 0 0}
 .reel video,.ops video{display:block;width:100%;aspect-ratio:7/4;border-radius:var(--r);background:var(--s1)}
 
@@ -520,7 +522,7 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
   .ways .in{grid-column:2;margin-bottom:4px;line-height:1.5}
 }
 </style>
-<link rel="stylesheet" href="assets/shots/gallery.css">
+<link rel="stylesheet" href="assets/shots/gallery.css?v=details">
 <link rel="stylesheet" href="assets/walkthrough/project.css">
 </head>
 <body>
@@ -575,6 +577,13 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
       <a id="austin" href="https://www.utexas.edu/" target="_blank" rel="noopener"><sup aria-hidden="true">1</sup> UT Austin</a>
       <a id="berkeley" href="https://www.berkeley.edu/" target="_blank" rel="noopener"><sup aria-hidden="true">2</sup> UC Berkeley</a>
     </p>
+    <div class="ctas">
+      <a class="btn repo-link" href="https://github.com/FlashML-org/FreeDirector" target="_blank" rel="noopener" title="FreeDirector on GitHub (private until release)">
+        <svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+        <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg>
+      </a>
+    </div>
   </div>
 </header>
 
@@ -808,24 +817,40 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
 
     <div class="film-cut" id="film-comparison">
       <h3 id="film-comparison-title">Continuity fixes in <i>Yongzheng Dynasty</i> and <i>Gladiator</i></h3>
-      <p class="sub">The dashed boxes track missed or unintended edits. Watch the close-up replay without the boxes.</p>
+      <p class="sub">The boxes track missed or unintended edits. Compare the same detail in the original and both edits below.</p>
       <div class="gallery" role="region" aria-labelledby="film-comparison-title" aria-roledescription="carousel">
         <div class="takes" role="group" aria-label="Choose a continuity fix">
           <a href="assets/comparison/yongzheng-10.mp4" aria-current="true" data-model="Seedance 2.6" data-track="shadow"
+             data-frame="51" data-detail="assets/comparison/yongzheng-10-detail.jpg" data-alt="A shadow crosses the original steps. The stone is clear in FreeDirector, but the shadow remains in Seedance."
              data-method="After six generations left a shadow, we patched the steps with stone texture from the same shot."
-             title="Remove the crew’s shadow as it crosses the steps." data-note="The crew’s shadow is still visible on the steps.">
+             title="Remove the crew’s shadow from the steps." data-note="The crew’s shadow still crosses the steps.">
             <img src="assets/comparison/yongzheng-10.jpg" alt="">Ep. 10 · Crew shadow</a>
           <a href="assets/comparison/yongzheng-20.mp4" data-model="Seedance 2.6" data-track="costume"
+             data-frame="72" data-detail="assets/comparison/yongzheng-20-detail.jpg" data-alt="The original and Seedance show a short sleeve and belt. FreeDirector replaces them with a blue robe and sash."
              data-method="We chose the first of three generated takes and softened the edge of the sleeve."
-             title="Replace the modern shirt and belt at lower left with a Qing robe and sash." data-note="The shirt and belt remain on the left. The robe on the right changes color instead.">
+             title="Replace the modern shirt and belt at lower left with a Qing robe and sash." data-note="The shirt and belt stay. The wrong person’s robe changes color.">
             <img src="assets/comparison/yongzheng-20.jpg" alt="">Ep. 20 · Costume</a>
           <a href="assets/comparison/gladiator.mp4" data-model="Seedance 2.6" data-track="cylinder" data-fps="24"
+             data-frame="72" data-detail="assets/comparison/gladiator-detail.jpg" data-alt="The gas cylinder and round gauge are visible in the original and Seedance. FreeDirector covers them with dark lining."
              data-method="We masked the opening by hand and used optical flow to track a patch of nearby lining. No generation was needed."
-             title="Cover the modern gas cylinder, valve and pressure gauge inside the overturned chariot with dark lining."
-             data-note="At 3 seconds, the gray cylinder, metal valve and round gauge are still visible.">
+             title="Hide the gas cylinder inside the overturned chariot."
+             data-note="The gray cylinder, valve and round gauge are still visible.">
             <img src="assets/comparison/gladiator.jpg" alt="">Gladiator · Chariot</a>
         </div>
-        <p class="map-note" data-replay><b>Our edit:</b> <span data-repair></span><br><b>Seedance 2.6:</b> <span data-observation></span></p>
+        <div class="evidence" data-replay>
+          <div class="finding">
+            <p><strong>Seedance 2.6:</strong> <span data-observation></span></p>
+            <button type="button" class="btn" data-freeze disabled>
+              <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10m6-10v10"/></svg>
+              <span></span>
+            </button>
+          </div>
+          <figure>
+            <img width="900" height="200" alt="">
+            <figcaption><span>Original</span><span>FreeDirector</span><span>Seedance 2.6</span></figcaption>
+          </figure>
+          <p class="map-note"><b>Our edit:</b> <span data-repair></span></p>
+        </div>
         <svg class="mk" viewBox="0 0 720 540" aria-hidden="true">
           <g>
             <rect class="new dash" rx="10"/>
@@ -1245,7 +1270,7 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
   </div>
 </section>
 
-<script src="assets/shots/gallery.js"></script>
+<script src="assets/shots/gallery.js?v=details"></script>
 <script>
 // Shared by Operators, Assets and the result videos in the walkthroughs.
 function setupDivider(card, name) {
