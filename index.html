@@ -521,8 +521,6 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
 #model-results .scores:not(.sr){overflow-x:auto}
 #model-results table{width:100%;font-size:clamp(12px,3.5vw,14px);text-align:left}
 #model-results td,#model-results th:nth-child(n+3){text-align:right}
-#model-results :is(details,p){margin:6px 0 0}
-#model-results summary{width:fit-content;cursor:pointer;color:var(--a2)}
 #latent-pixel .figure-note{margin:0 0 14px}
 #latent-pixel .provenance{margin:12px 0 0;color:var(--t3);font-size:12.5px;line-height:1.5;text-wrap:pretty}
 @media (max-width:640px){
@@ -971,17 +969,17 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
 
     <figure id="model-results">
       <div class="plot-head">
-        <b id="success-title">Strict success rate among delivered videos</b>
+        <b id="success-title">Edit success rate</b>
         <span hidden aria-hidden="true">Scroll ↔</span>
       </div>
       <div class="chart" hidden>
         <svg class="scale" width="78" aria-hidden="true"></svg>
-        <div class="plot-scroll" role="region" aria-label="Strict success rate among delivered videos by LLM and reasoning effort">
+        <div class="plot-scroll" role="region" aria-label="Edit success rate among delivered videos by LLM and reasoning effort">
           <svg class="plot" aria-hidden="true"></svg>
         </div>
       </div>
       <div class="scores"><table aria-labelledby="success-title">
-        <thead><tr><th scope="col">LLM</th><th scope="col">Reasoning</th><th scope="col">Passed / delivered</th></tr></thead>
+        <thead><tr><th scope="col">LLM</th><th scope="col">Reasoning</th><th scope="col">Successful / delivered</th></tr></thead>
         <tbody>
           <tr><th scope="rowgroup" rowspan="0">Qwen4-35B-A3B</th><th scope="row">low</th><td>7/32</td></tr>
           <tr><th scope="row">high</th><td>9/32</td></tr>
@@ -1008,13 +1006,8 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
       </table></div>
       <figcaption class="figure-note">
         <a href="#model-results">Fig. 1b</a> Each setting used VDN-H3 for the same 32 requests across 30 DAVIS videos.
-        Each rate counts only delivered videos (27–32 per setting), excluding 11 of 416 requests with no usable video.
-        <b>Strict success</b> requires a median of at least 3 out of 4 on every dimension: instruction following, preservation outside the edit, visual quality and temporal consistency.
-        <details>
-          <summary>How we score</summary>
-          <p>GPT-6.3 Astra (xhigh), also one of the models tested, reviewed the request and sampled frames from the original and edited videos without knowing the editor’s identity.</p>
-          <p>Each delivered video gets three independent ratings. If the overall scores differ by more than 20 points out of 100, we collect two more. We use the median rating for each dimension.</p>
-        </details>
+        Rates cover only the 405 videos delivered from 416 requests.
+        In a blind review, GPT-6.3 Astra (xhigh) checked whether each edit made the requested change, preserved the rest of the scene and looked natural across frames.
       </figcaption>
     </figure>
 
