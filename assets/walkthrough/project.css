@@ -1,5 +1,5 @@
 /* Leave the article at its original measure, reserving a margin for the outline. */
-#contents{position:fixed;top:82px;right:max(20px,calc(50% - 655px));width:166px;z-index:45;
+#contents{position:fixed;top:82px;left:max(20px,calc(50% - 655px));width:166px;z-index:45;
   max-height:calc(100dvh - 104px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #contents .lbl{padding:0 0 14px 13px;font-size:11px;letter-spacing:1.1px}
 #contents a{display:block;padding:6px 4px 6px 12px;font-size:13px;line-height:1.35;
@@ -11,7 +11,7 @@
   border:0;border-radius:var(--r2);font-size:13px;padding:8px;cursor:pointer}
 .td[id],.flow{scroll-margin-top:68px}
 @media (min-width:1040px) and (max-width:1329px){
-  body>.wrap,body>:is(section,header,nav.nav)>.wrap{margin-right:max(181px,calc(50% - 480px))}
+  body>.wrap,body>:is(section,header,nav.nav)>.wrap{margin-left:max(181px,calc(50% - 480px))}
 }
 @media (max-width:1039px){
   #contents-toggle{display:flex}
