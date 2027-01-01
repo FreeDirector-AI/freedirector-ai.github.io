@@ -1,0 +1,63 @@
+.gallery{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 12px;align-items:center}
+.gallery .ex{grid-column:1/-1}
+.gallery .film-tools{grid-column:2;grid-row:2;margin:0;gap:6px;font-size:12px;font-variant-numeric:tabular-nums}
+.gallery .takes{grid-row:2;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.gallery .takes a{display:grid;gap:6px;border-radius:var(--r2);padding:5px;text-align:center;
+  font-size:13px;font-weight:500;line-height:1.2;color:var(--t2)}
+.gallery .takes img{display:block;width:100%;aspect-ratio:7/4;border-radius:4px}
+.gallery .takes a:hover{background:var(--s1)}
+.gallery .takes [aria-current]{background:var(--aw);color:var(--a2);font-weight:600}
+.gallery .takes [aria-current] img{outline:2px solid var(--a);outline-offset:1px}
+.gallery .expand svg{fill:none}
+.gallery .ex:fullscreen{display:flex;flex-direction:column;justify-content:center;align-items:center;background:white;overflow:auto}
+.gallery .cmp:fullscreen>*{width:min(100%,(100dvh - 150px)*3.5);flex:none}
+.gallery .cmp[data-mode=slide]:fullscreen>*{width:min(100%,(100dvh - 150px)*1.75)}
+#comparison-title{text-wrap:balance}
+#comparison .takes{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+#comparison .takes img{aspect-ratio:16/9}
+#comparison .ex-h h3{flex:1 1 340px;display:grid;align-content:center;min-height:2.8em;font-size:clamp(16px,2vw,18px);line-height:1.4;text-wrap:pretty}
+#comparison .ex:fullscreen>*{width:min(100%,(100dvh - 210px)*5.33);flex:none}
+#comparison .tri{aspect-ratio:auto;overflow:visible;background:none}
+#comparison .tri video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#comparison canvas{display:block;width:100%;border-radius:var(--r);background:var(--s1)}
+#comparison .loading canvas{visibility:hidden}
+#comparison .cap{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-size:14px;font-weight:600}
+#comparison .cap small{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+/* Keep the videos and scrubber still when the difference replay starts. */
+#comparison [data-mode=edits] .cap small{visibility:hidden}
+#film-comparison{margin-top:48px}
+#film-comparison .sub{margin-top:0}
+#film-comparison .tri{grid-template-columns:repeat(2,minmax(0,1fr))}
+#film-comparison .comparison-frame{position:relative}
+#film-comparison .mk{display:none}
+#film-comparison [data-mode=edits] .tri:not(.loading) .mk{display:block}
+#film-comparison .map-note{color:var(--t2)}
+#film-comparison .takes a{grid-template-columns:minmax(60px,38%) 1fr;align-items:center;gap:12px;text-align:left}
+#film-comparison .ex:fullscreen>*{width:min(100%,(100dvh - 230px)*2.65)}
+@media(max-width:900px){
+  .gallery{grid-template-columns:minmax(0,1fr);gap:10px}
+  .gallery .takes{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .gallery .film-tools{grid-column:1;grid-row:3;justify-content:center;gap:16px}
+  .gallery .ex-h h3{font-size:17px}
+  #comparison .cap{flex-direction:column;align-items:center;gap:0;min-height:43px}
+  #film-comparison .cap{min-height:0}
+}
+@media(max-width:640px){
+  .gallery .takes a{padding:4px;font-size:12px}
+  .gallery .ex-h h3{min-height:2.6em}
+  .gallery .cmp:not([data-mode=slide]):fullscreen>*{width:min(100%,(100dvh - 170px)*.875)}
+  #comparison .ex:fullscreen>*{width:min(100%,max(260px,(100dvh - 330px)*1.78))}
+  #comparison .wrap>.gallery .takes{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+  #comparison .tri{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 6px}
+  #comparison .wrap>.gallery .tri figure:first-of-type{grid-column:1/-1;width:min(100%,260px);justify-self:center}
+  #comparison .cap{font-size:clamp(11px,3.5vw,14px);margin-bottom:4px}
+  #film-comparison .takes a{grid-template-columns:1fr;align-content:start;gap:6px;text-align:center;text-wrap:balance}
+  #film-comparison .cap{font-size:clamp(10px,3.3vw,14px)}
+  #film-comparison .mk rect{stroke-width:7;stroke-dasharray:17 14}
+  #film-comparison .mk circle{r:22px}
+  #film-comparison .mk .x{scale:1.35}
+  #film-comparison .ex:fullscreen>*{width:100%}
+}
+@media(max-width:440px){
+  #comparison .ex-h h3{min-height:4.2em}
+}

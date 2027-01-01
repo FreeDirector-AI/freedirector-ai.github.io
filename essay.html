@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond Generation: The Rise of the Video Editing Economy</title>
+<meta name="description" content="A shift from Generation-Centric Production to Editing-Centric Production.">
+<style>
+:root{
+  --bg:#fff;--b:rgba(0,0,0,.08);--b2:#d1d1d6;
+  --t1:#1d1d1f;--t2:#515154;--t3:#6e6e73;
+  --a:#bf5700;--a2:#a34a00;
+  --navbg:rgba(255,255,255,.8);
+  --maxw:960px;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--t1);font:18px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--a);text-decoration:none}
+a:hover{color:var(--a2)}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+
+/* nav, as on the project page */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;height:48px;background:var(--navbg);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-bottom:1px solid var(--b)}
+.nav .wrap{display:flex;align-items:center;gap:16px;height:100%}
+.logo{color:var(--t1);font-size:15px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;line-height:1.6}
+.logo:hover{color:var(--t1)}
+.nav .nl{font-size:13px;color:var(--t2)}
+.nav .nl:hover{color:var(--t1)}
+.tl-row{display:flex;align-self:stretch;gap:22px;margin:0 auto 0 14px}
+.tl{display:flex;align-items:center;font-size:13px;color:var(--t2);box-shadow:inset 0 -2px 0 transparent;transition:color .15s}
+.tl:hover{color:var(--t1)}
+.tl[aria-current=page]{color:var(--t1);box-shadow:inset 0 -2px 0 var(--a)}
+
+/* the essay: plain text */
+article{max-width:680px;margin:0 auto;padding:124px 24px 128px}
+h1{margin:0;font-size:40px;line-height:1.15;font-weight:700;letter-spacing:-.8px}
+h1 .dek{display:block;margin-top:12px;font-size:22px;line-height:1.35;font-weight:500;letter-spacing:-.2px;color:var(--t2)}
+.by{margin:18px 0 52px;font-size:15px;color:var(--t3)}
+p{margin:0 0 1.15em}
+h2{margin:2.3em 0 .75em;font-size:24px;line-height:1.3;font-weight:600;letter-spacing:-.3px}
+strong{font-weight:600}
+ul{margin:0 0 1.15em;padding-left:1.25em}
+li{margin:.3em 0}
+table{width:100%;margin:.3em 0 1.5em;border-collapse:collapse;font-size:16px;line-height:1.45}
+th,td{padding:10px 16px 10px 0;border-bottom:1px solid var(--b);text-align:left;vertical-align:top}
+thead th{border-bottom-color:var(--b2);font-weight:600}
+th:last-child,td:last-child{padding-right:0}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cite{font-size:.8em;color:var(--t3)}
+.cite:hover{color:var(--a)}
+hr{margin:3em 0 2em;border:0;border-top:1px solid var(--b)}
+.note{font-size:15px;line-height:1.65;color:var(--t2)}
+h2.rh{margin-top:2em;font-size:18px}
+.refs{margin:0;padding:0;list-style:none;font-size:14.5px;line-height:1.6;color:var(--t2)}
+.refs>li{margin:0 0 12px}
+.refs ul{margin:6px 0;padding-left:20px;list-style:disc}
+.refs li li{margin:2px 0}
+.refs a{overflow-wrap:anywhere}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .tl-row{gap:16px;margin-left:4px}
+  body{font-size:17px}
+  article{padding:100px 20px 96px}
+  h1{font-size:30px}
+  h1 .dek{font-size:19px}
+  h2{font-size:21px}
+  table{font-size:14px}
+  th,td{padding-right:10px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="index.html">FreeDirector</a>
+    <div class="tl-row">
+      <a class="tl" href="essay.html" aria-current="page">Essay</a>
+      <a class="tl" href="index.html">Project</a>
+    </div>
+  </div>
+</nav>
+
+<article>
+<header>
+  <h1>Beyond Generation<span class="sr">:</span> <span class="dek">The Rise of the Video Editing Economy</span></h1>
+  <p class="by">Dec 18, 2026 · 5 min read<br>
+    <a href="https://www.chenfengx.com/" target="_blank" rel="author noopener">Chenfeng Xu</a>,
+    <a href="https://www.utexas.edu/" target="_blank" rel="noopener">UT Austin</a></p>
+</header>
+
+<p>Diffusion-based video generation models such as Seedance, Kling, Veo, and HappyWan have brought about the first cost revolution in AI video production. What once required professional production teams and substantial budgets is now accessible to individual creators. Yet AI video production still relies heavily on what creators call “gacha-style production”: generate, inspect, revise the prompt, and regenerate until an acceptable result emerges.</p>
+<p>According to DataYuan, production teams pursuing high-quality content typically generate eight to ten candidates for every accepted output <a class="cite" href="#ref-1">[1]</a>, discarding nearly 90% of their generations. The AI-generated animated feature <i>Danjia Fengyun</i> reportedly involved more than 100,000 generated clips for just over 2,300 storyboard shots <a class="cite" href="#ref-2">[2]</a> — over 40 generations per shot.</p>
+<p>As a machine learning systems researcher, I find these numbers particularly striking. Our community spends enormous effort improving GPU utilization, maximizing Model FLOPs Utilization (MFU), and eliminating redundant computation. Yet in AI video production, most generated outputs never make it into the final deliverable. We optimize how efficiently each generation runs but rarely ask whether it needs to happen at all.</p>
+<p>While we were preparing this essay and <a href="index.html">our research release</a>, OpenAI introduced GPT-6.3. Its impressive code-driven visual creation capabilities prompted us to rethink the relationship between generation and editing. As visual content becomes cheaper and easier to create, a new challenge emerges: Editing infrastructure cannot keep pace with the rapidly expanding supply of visual assets.</p>
+<p>This presents both a systems research opportunity and the potential for a second cost revolution in AI video: a shift from Generation-Centric Production to Editing-Centric Production.</p>
+
+<h2>1. Decoupling Generation and Editing</h2>
+<p>Today, video generation and editing remain tightly coupled. Even when most of a video meets expectations, changing a character’s clothing, an object’s position, facial details, or lighting may require regenerating the entire clip. These revisions should not have required recreating the entire visual world, yet they often incur the full cost of doing so now.</p>
+<p>Commercial video editing APIs typically charge for the entire video duration, sometimes at a higher price than generation itself. Runway’s Aleph 2.0, for example, costs approximately 2.3 times as much as Gen-4.5 per second <a class="cite" href="#ref-3">[3]</a>. More importantly, regeneration can fix one problem while introducing new ones and destroying what was already right. Efficient and precise editing could fundamentally change this workflow: Generation initializes the visual state. Editing drives its refinement.</p>
+<p>Meanwhile, we think generation can differ, but editing should be universal. Recently, GPT-6.3’s code-space visual generation in Blender reveals an exciting alternative to diffusion-based video generation. By defining scenes, objects, and motion through code, creators gain greater control and can refine visual content by modifying its underlying representation rather than recreating it from scratch. However, I see two fundamental challenges for code-space generation:</p>
+<ul>
+  <li><strong>Existing Visual Assets.</strong> Diffusion-generated videos, decades of film and television footage, and everyday recordings generally lack accessible source code or complete scene descriptions. Recovering an editable programmatic representation from these videos remains a challenging problem.</li>
+  <li><strong>Production vs. Distribution.</strong> Even if more videos are created through code, code itself may not become the primary medium of visual content distribution. When a Blender scene is rendered, shared on social media, or incorporated into another creator’s workflow, what travels is typically the video, not its source code.</li>
+</ul>
+<p>We are not trying to predict which generation paradigm will ultimately prevail. Instead, we are interested in a more orthogonal question: Once a video exists, regardless of how it was created, how can we edit it efficiently and universally?</p>
+
+<h2>2. From Disposable Outputs to Reusable Visual Assets, to the Next Wave of Growth in Video Compute</h2>
+<p>To me, this is one of the most exciting implications of efficient video editing. Efficient generation expands the supply of original IP and visual assets. Efficient editing extends their lifespan and unlocks their value. When editing becomes sufficiently inexpensive, discarded generations can become starting points for new creations, and existing video libraries can become resources for continuous creative work.</p>
+<p>Crucially, the long-term value of editing does not depend on the imperfections of generative models. Even a video that perfectly captures its creator’s original intent may need to change as creative ideas, audiences, and market demands evolve. This opens up new possibilities for production and monetization:</p>
+<ul>
+  <li><strong>IP Adaptation:</strong> Developing alternative narratives and visual styles from existing assets.</li>
+  <li><strong>Content Localization:</strong> Adapting videos to different markets and cultural contexts.</li>
+  <li><strong>Personalized Advertising:</strong> Creating thousands of tailored variations from the same footage.</li>
+  <li><strong>Visual Asset Revitalization:</strong> Restoring and reimagining existing film and television content.</li>
+</ul>
+<p>With appropriate rights and permissions, existing video libraries and original IP could become increasingly valuable resources for future creation.</p>
+<p>Moreover, this has great potential to start the next wave of growth in video compute. Having followed the economics of LLM compute, I see an interesting parallel with the emerging video editing market. The Jevons paradox suggests that efficiency improvements can increase aggregate resource consumption by unlocking new demand. Just as cheaper LLM inference helped enable agents and test-time scaling, cheaper video editing could unlock entirely new computational workloads: shot-by-shot refinement of long-form videos, autonomous multi-round optimization by AI agents, and visual personalization at unprecedented scale.</p>
+<p>In a generation-centric economy, compute is largely consumed during the initial production of visual content. In an editing-centric economy, computation can extend throughout the entire lifecycle of a visual asset. Future demand for video compute may depend not only on how much content we create, but also on how often we modify, control, and interact with it.</p>
+
+<hr>
+<h2 class="rh">References</h2>
+<ol class="refs">
+  <li id="ref-1">[1] DataYuan. <i>How Many Tokens Would It Take to Produce One Million AI Short Dramas Annually?</i> The Paper, November 25, 2026. <a href="https://www.thepaper.cn/newsDetail_forward_34549816" target="_blank" rel="noopener">https://www.thepaper.cn/newsDetail_forward_34549816</a></li>
+  <li id="ref-2">[2] 21st Century Business Herald and National Business Daily. Production statistics for the AI-generated animated feature <i>Danjia Fengyun</i>. December 5–7, 2026. <a href="https://finance.sina.com.cn/roll/2026-12-07/doc-inkchuwu3429230.shtml" target="_blank" rel="noopener">https://finance.sina.com.cn/roll/2026-12-07/doc-inkchuwu3429230.shtml</a></li>
+  <li id="ref-3">[3] Runway API Pricing. Aleph 2.0: 28 credits per second; Gen-4.5: 12 credits per second. Accessed December 9, 2026. <a href="https://docs.dev.runwayml.com/guides/pricing/" target="_blank" rel="noopener">https://docs.dev.runwayml.com/guides/pricing/</a></li>
+</ol>
+</article>
+
+</body>
+</html>

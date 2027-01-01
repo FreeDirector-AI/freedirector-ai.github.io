@@ -1,0 +1,1545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreeDirector: Precise and Efficient Video Editing with Latent Control Systems</title>
+<meta name="description" content="FreeDirector changes exactly what you ask in the video you already have, and leaves everything else as it was.">
+<style>
+:root{
+  --bg:#fff;--s1:#f5f5f7;--s2:#e8e8ed;--b:rgba(0,0,0,.08);--b2:#d1d1d6;
+  --t1:#1d1d1f;--t2:#515154;--t3:#6e6e73;
+  --a:#bf5700;--a2:#a34a00;--aw:rgba(191,87,0,.08);
+  --navbg:rgba(255,255,255,.8);
+  --maxw:960px;--r:10px;--r2:6px;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--t2);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--a);text-decoration:none}
+a:hover{color:var(--a2)}
+button{font:inherit;color:inherit}
+b{color:var(--t1);font-weight:600}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.acc{color:var(--a)}
+.lbl{font:600 12px/1 var(--sans);letter-spacing:.5px;text-transform:uppercase;color:var(--t3)}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;height:48px;background:var(--navbg);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-bottom:1px solid var(--b)}
+.nav .wrap{display:flex;align-items:center;gap:16px;height:100%}
+.logo{color:var(--t1);font-size:15px;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+.logo:hover{color:var(--t1)}
+.nav .nl{font-size:13px;color:var(--t2)}
+.nav .nl:hover{color:var(--t1)}
+.tl-row{display:flex;align-self:stretch;gap:22px;margin:0 auto 0 14px}
+.tl{display:flex;align-items:center;font-size:13px;color:var(--t2);box-shadow:inset 0 -2px 0 transparent;transition:color .15s}
+.tl:hover{color:var(--t1)}
+.tl[aria-current=page]{color:var(--t1);box-shadow:inset 0 -2px 0 var(--a)}
+
+/* buttons, chips, tabs */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r2);border:1px solid var(--b);background:var(--s1);color:var(--t2);font:500 14px/1.4 var(--sans);cursor:pointer;transition:color .15s,background .15s}
+.btn:hover{color:var(--t1)}
+.btn.primary{background:var(--a);border-color:transparent;color:#fff}
+.btn.primary:hover{background:var(--a2);color:#fff}
+.row-scroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px}
+.row-scroll::-webkit-scrollbar{display:none}
+.chip,.tab{flex:none;display:inline-flex;align-items:center;border:1px solid var(--b);background:none;color:var(--t2);cursor:pointer;text-align:left;transition:color .15s,background .15s}
+.chip{min-height:30px;padding:4px 11px;border-radius:var(--r2);font:500 13px/1.3 var(--sans)}
+.tab{height:34px;padding:0 14px;border-radius:var(--r2);font:500 14px/1 var(--sans)}
+.chip:hover,.tab:hover{color:var(--t1)}
+.chip[aria-pressed=true],.chip[aria-selected=true]{background:var(--s2);border-color:transparent;color:var(--t1)}
+.tab[aria-selected=true]{background:var(--t1);border-color:transparent;color:var(--bg)}
+
+/* hero */
+.hero{padding:112px 0 0;text-align:center}
+.title{margin:0;color:var(--t1);font-weight:inherit}
+.wordmark{display:block;white-space:nowrap;font-size:56px;line-height:1.05;font-weight:700;letter-spacing:-1.4px}
+.tagline{display:block;margin-top:10px;font-size:24px;line-height:1.3;font-weight:600;letter-spacing:-.3px;text-wrap:balance}
+.lede{max-width:560px;margin:16px auto 0;font-size:17px;line-height:1.6}
+.lede b{font-weight:500}
+.authors{margin:18px 0 0;font-weight:500;line-height:1.8;text-wrap:balance}
+.authors a{display:inline-block;margin:0 6px;white-space:nowrap}
+.authors a:hover,.authors a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.hero sup{font-size:.7em;line-height:0}
+.affiliations{margin:4px 0 0;font-size:14px;display:flex;justify-content:center;flex-wrap:wrap;gap:4px 20px}
+.affiliations a{color:var(--t2);white-space:nowrap}
+.affiliations a:hover,.affiliations a:focus-visible{color:var(--a2);text-decoration:underline;text-underline-offset:3px}
+
+/* institution mascots: hover (or tap) to play */
+.inst{display:inline-flex;flex:none}
+.inst svg{display:block;width:auto;overflow:visible;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.inst.play svg{transform:scale(1.2)}
+.au .inst svg{height:22px}
+.horn .puff{fill:#b5b5bc;opacity:0}
+.horn .puff,.horn .nos,.bear .eyes{transform-box:fill-box;transform-origin:50% 50%}
+.bear .ear{transform-box:fill-box}
+.bear .ear.l{transform-origin:78% 82%}
+.bear .ear.r{transform-origin:22% 82%}
+.play .horn .head{animation:huff 1.6s ease-in-out infinite}
+.play .horn .nos{animation:flare 1.6s ease-out infinite}
+.play .horn .puff.l{animation:puff-l 1.6s ease-out infinite}
+.play .horn .puff.r{animation:puff-r 1.6s ease-out infinite}
+.play .bear .ear.l{animation:ear-l 1.4s ease-in-out infinite}
+.play .bear .ear.r{animation:ear-r 1.4s ease-in-out infinite}
+.play .bear .eyes{animation:blink 1.4s ease-in-out infinite}
+@keyframes huff{0%,14%,44%,58%,100%{transform:none}6%,50%{transform:translateY(-1.2px)}10%,54%{transform:translateY(.8px)}}
+@keyframes flare{0%,8%,16%,52%,60%,100%{transform:none}11%,55%{transform:scale(1.6)}}
+@keyframes puff-l{0%,8%,41%,52%{opacity:0;transform:translate(3.5px,-3.5px) scale(.3)}14%,58%{opacity:1}40%,84%,100%{opacity:0;transform:translate(-9px,3px) scale(1.7)}}
+@keyframes puff-r{0%,8%,41%,52%{opacity:0;transform:translate(-3.5px,-3.5px) scale(.3)}14%,58%{opacity:1}40%,84%,100%{opacity:0;transform:translate(9px,3px) scale(1.7)}}
+@keyframes ear-l{0%,36%,100%{transform:none}8%{transform:rotate(-24deg)}16%{transform:rotate(10deg)}24%{transform:rotate(-14deg)}30%{transform:rotate(5deg)}}
+@keyframes ear-r{0%,16%,52%,100%{transform:none}24%{transform:rotate(24deg)}32%{transform:rotate(-10deg)}40%{transform:rotate(14deg)}46%{transform:rotate(-5deg)}}
+@keyframes blink{0%,68%,80%,100%{transform:none}74%{transform:scaleY(.1)}}
+.ctas{display:flex;justify-content:center;gap:8px;margin-top:24px;flex-wrap:wrap}
+.reel{margin:40px 0 0}
+.reel video,.ops video{display:block;width:100%;aspect-ratio:7/4;border-radius:var(--r);background:var(--s1)}
+
+/* hero demo */
+.studio{margin-top:56px;text-align:left}
+.studio-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.wishes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+.wishes .lbl{margin-right:4px}
+.studio-meta{margin-top:12px}
+.studio-meta .modes{margin:0}
+
+/* compare player */
+.cmp{position:relative}
+.cmp-media{position:relative;aspect-ratio:var(--ar,960/544);border-radius:var(--r);overflow:hidden;background:var(--s1);isolation:isolate;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.pane{position:absolute;inset:0;margin:0}
+.pa{z-index:1}.pb{z-index:2}
+.pane video{display:block;width:100%;height:100%;object-fit:cover;background:var(--s1)}
+.tag{position:absolute;bottom:10px;z-index:3;padding:3px 8px;border-radius:4px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:600 11.5px/1.3 var(--sans);color:#fff;pointer-events:none;white-space:nowrap}
+.pa .tag{left:10px}
+.pb .tag{right:10px}
+.cmp[data-mode=slide] .cmp-media{cursor:ew-resize}
+.cmp[data-mode=slide] .pb{clip-path:inset(0 0 0 var(--pos,50%))}
+.handle{position:absolute;top:0;bottom:0;left:var(--pos,50%);z-index:4;width:0;display:none;pointer-events:none}
+.cmp[data-mode=slide] .handle{display:block}
+.handle::before,.ih::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:#fff}
+.handle b,.ih b{position:absolute;top:50%;left:-17px;width:34px;height:34px;margin-top:-17px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.handle b svg,.ih b svg{width:16px;height:16px}
+.cmp-media:focus-within .handle b,.pair:focus-within .ih b{outline:2px solid var(--a);outline-offset:2px}
+.cmp:not([data-mode=slide]) .cmp-media{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;overflow:visible;border-radius:0;cursor:default}
+.cmp:not([data-mode=slide]) .pane{position:relative;inset:auto;aspect-ratio:var(--ar,960/544);border-radius:var(--r);overflow:hidden}
+.cmp-media.loading::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(0,0,0,.05) 50%,transparent 70%);background-size:220% 100%;animation:shim 1.3s linear infinite}
+@keyframes shim{from{background-position:120% 0}to{background-position:-120% 0}}
+.modes{display:flex;align-items:center;gap:8px 12px;margin-top:10px;flex-wrap:wrap}
+.seg{display:inline-flex;padding:2px;border-radius:var(--r2);background:var(--s1);border:1px solid var(--b)}
+.seg button{height:26px;padding:0 10px;border:0;border-radius:4px;background:none;color:var(--t2);font:500 12.5px/1 var(--sans);cursor:pointer}
+.seg button:hover{color:var(--t1)}
+.seg button[aria-pressed=true]{background:var(--s2);color:var(--t1)}
+
+/* sections */
+section{padding:88px 0}
+.rule{height:1px;background:var(--b)}
+h2{margin:0;color:var(--t1);font-size:30px;line-height:1.2;letter-spacing:-.6px;font-weight:600}
+.sub{margin:10px 0 0;max-width:640px;font-size:16px;line-height:1.6}
+.part{margin-top:72px}
+h4{color:var(--t1);font-weight:600}
+.vid{position:relative;aspect-ratio:960/544;border-radius:var(--r);overflow:hidden;background:var(--s1)}
+.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+
+/* one try */
+.prec-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.tri figure{margin:0}
+.tri .cap{margin-bottom:8px}
+.tri .reva .cap{color:var(--a)}
+.tri .reva .vid{box-shadow:0 0 0 1.5px var(--a)}
+.mapview{margin-top:14px}
+.mapview .vid{aspect-ratio:1280/362}
+.mapview .tag{bottom:auto;top:10px}
+.mapview .tag.l{left:10px}.mapview .tag.r{right:10px}
+.map-note{margin:10px 0 0;font-size:13px;color:var(--t3)}
+
+/* any change */
+.tabs{margin-top:28px}
+.ctrl{margin-top:14px}
+.ctrl .copy{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap;margin-top:16px}
+.ask{margin:0;padding:2px 0 2px 12px;border-left:2px solid var(--a);color:var(--t1);font-size:16px;line-height:1.45;font-weight:500}
+.cases{display:flex;flex-wrap:wrap;gap:6px}
+
+/* keep editing */
+.steps{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:28px}
+.steps .arr{color:var(--t3)}
+.stack{position:relative;margin-top:14px;aspect-ratio:960/544;border-radius:var(--r);overflow:hidden;background:var(--s1);isolation:isolate}
+.stack .pane{transition:opacity .5s ease}
+.stack .pane:not(.on){opacity:0}
+
+/* your video */
+.yours{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px 24px;margin-top:28px;align-items:start}
+.yours .tall{grid-row:span 2}
+.card h4{margin:12px 0 0;font-size:15px}
+
+/* closing */
+.cta{padding:96px 0 120px;text-align:center}
+.cta-title{margin:0 0 24px;color:var(--t1);font-size:30px;line-height:1.2;letter-spacing:-.6px;font-weight:600}
+
+/* how it works */
+.how{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:24px;align-items:start;margin-top:28px}
+.kinds{display:grid;gap:10px}
+.kind{padding:14px 16px;border:1px solid var(--b);border-radius:var(--r);transition:border-color .15s,background .15s}
+.kind.on{border-color:transparent;background:var(--aw)}
+.kind h4{margin:0;font-size:15px;line-height:1.35}
+.kind p{margin:3px 0 10px;font-size:14px;line-height:1.45}
+.kind .row{display:flex;flex-wrap:wrap;gap:6px}
+.kind .chip:not([aria-pressed=true]){background:#fff}
+.icmp{margin:0}
+.pair{position:relative;aspect-ratio:1344/768;border-radius:var(--r);overflow:hidden;background:var(--s1);touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:ew-resize}
+.pair img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
+.pair img.b{z-index:1;clip-path:inset(0 0 0 var(--pos,50%))}
+.pair .tag.l{left:10px}.pair .tag.r{right:10px}
+.ih{position:absolute;top:0;bottom:0;left:var(--pos,50%);z-index:4;width:0;pointer-events:none}
+.icmp figcaption{margin-top:10px;font-size:14px;line-height:1.5}
+
+/* one request, in the agent's own words */
+.loop{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:24px;align-items:start;margin-top:28px}
+.lsteps{list-style:none;display:grid;gap:4px;margin:0;padding:0}
+.lsteps button{display:block;width:100%;padding:10px 14px;border:0;border-left:2px solid var(--b2);border-radius:0 var(--r2) var(--r2) 0;background:none;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.lsteps button:hover{background:var(--s1)}
+.lsteps button[aria-pressed=true]{border-left-color:var(--a);background:var(--aw)}
+.lsteps b{display:block;font-size:15px}
+.lsteps span{display:block;margin-top:2px;font-size:14px;line-height:1.45}
+.lstage{position:relative;aspect-ratio:960/544;border-radius:var(--r);overflow:hidden;background:var(--s1)}
+.lstage img,.lstage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.lstage .tag{left:10px}
+
+/* technical details, from the technical page; closed by default */
+.more{margin-top:24px}
+.more>summary{display:inline-flex;align-items:center;gap:9px;color:var(--t3);font-size:14px;font-weight:500;cursor:pointer;list-style:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+.more[open]>summary::before{transform:translateY(-2px) rotate(45deg)}
+.more>summary:hover{color:var(--t1)}
+.more .body{max-width:720px;margin-top:14px;font-size:15px;line-height:1.65}
+.more p{margin:0 0 12px}
+.more h4{margin:20px 0 6px;font-size:15px;line-height:1.35}
+.more .body>:first-child,.more .case>:first-child{margin-top:0}
+.more .q{padding:2px 0 2px 12px;border-left:2px solid var(--a);color:var(--t1)}
+.more .muted{font-size:13.5px;color:var(--t3)}
+.more hr{margin:22px 0;border:0;border-top:1px solid var(--b)}
+.more ol{margin:0 0 12px;padding-left:20px}
+.more li{margin-bottom:8px}
+.more .tw{overflow-x:auto;margin:8px 0 14px}
+.more table{width:100%;border-collapse:collapse;font-size:13.5px}
+.more th,.more td{padding:7px 8px;border-bottom:1px solid var(--b);text-align:left;vertical-align:top;white-space:nowrap}
+.more th{font-weight:600;color:var(--t1)}
+.more code{padding:1px 5px;border-radius:4px;background:var(--s1);font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:4px 0 14px;font-size:14px}
+.kv dt{color:var(--t3)}
+.kv dd{margin:0;color:var(--t1);font-variant-numeric:tabular-nums}
+
+/* responsive */
+@media (max-width:900px){
+  .yours{grid-template-columns:1fr}
+  .yours .tall{grid-row:auto;width:100%;max-width:360px;justify-self:center}
+  .how,.loop{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .tl-row{gap:16px;margin-left:4px}
+  .authors{font-size:15px}
+  section{padding:64px 0}
+  .hero{padding-top:88px}
+  .wordmark{font-size:clamp(26px,8.8vw,44px)}
+  .tagline{font-size:20px}
+  .lede{font-size:16px}
+  h2,.cta-title{font-size:24px}
+  .part{margin-top:56px}
+  .reel{margin-top:28px}
+  .studio{margin-top:36px}
+  .tri{grid-template-columns:1fr}
+  .cmp:not([data-mode=slide]):not([data-shot]) .cmp-media{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .cmp-media.loading::after{animation:none}
+  .inst *{animation:none!important}
+  .inst svg{transition:none;transform:none!important}
+}
+#teaser{padding-top:36px;scroll-margin-top:48px}
+#teaser .reel{margin-top:0}
+#teaser .ops video,#films video{aspect-ratio:16/9}
+h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:600}
+.ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.ops p{margin:10px 0 0;font-size:14px;line-height:1.5}
+/* Each cut has its own player and chapter strip. */
+.film-cut{margin-top:32px;scroll-margin-top:68px}
+.film-cut+.film-cut{margin-top:56px}
+.film-cut h3{font-size:clamp(18px,2vw,22px);letter-spacing:-.3px;text-wrap:balance}
+.film-cut .reel{margin-top:16px}
+.film-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.film-tools{margin:14px 0 10px}
+.film-tools p{display:flex;gap:12px;margin:0;font-size:14px;font-variant-numeric:tabular-nums}
+.film-tools span{color:var(--t3);white-space:nowrap}
+.film-tools div{display:flex;gap:8px}
+.film-tools .pp svg{fill:none;stroke:currentColor;stroke-width:2}
+.chapters{position:relative;align-items:flex-start;gap:12px;padding:4px;scroll-snap-type:x proximity}
+.chapter{flex:0 0 18%;min-width:142px;border:0;padding:0;text-align:left;background:none;cursor:pointer;scroll-snap-align:start;scroll-margin:4px;font-size:13px;line-height:1.35}
+.chapter b{display:block;margin:8px 0 2px;font-size:14px}
+.chapter::before{content:"";display:block;aspect-ratio:16/9;border-radius:var(--r2);background:linear-gradient(#ff963c,#ff963c) left bottom/var(--played,0%) 4px no-repeat,var(--s1) url("assets/films/chapters.jpg") center var(--frame)/100% auto no-repeat}
+.chapter:hover b,.chapter[aria-current] b{color:var(--a)}
+.chapter[aria-current]::before{outline:2px solid var(--a);outline-offset:2px}
+/* operators: one card each, the original and the edit played as one */
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.ex{margin-top:24px;padding:16px;border:1px solid var(--b);border-radius:14px;scroll-margin-top:64px}
+.ex-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 10px;margin-bottom:12px}
+.ex-h h3{margin:0;font-size:20px}
+.ex-h p{margin:0;font-size:17px;line-height:1.3}
+.ex-h .seg{align-self:center;margin-left:auto}
+.ex .tag{inset:10px auto auto 10px}
+.ex[data-mode=slide] .pb .tag{inset:10px 10px auto auto}
+/* The effect and chase clips store two 7:4 panels in one file. */
+:is(#op-effect,.gallery .cmp){--ar:7/4}
+:is(#op-effect,.gallery .cmp) .pa video{object-position:left}
+:is(#op-effect,.gallery .cmp) .pb video{object-position:right}
+.pane video.map{position:absolute;inset:0;z-index:2;object-position:right} /* its right half is ours */
+.ex:not([data-mode=map]) .map,.ex:not([data-mode=split]) .mk{display:none}
+.tag.red::before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:2px;background:#ff4b33}
+.mk{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.mk *{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.mk .was,.mk .x{stroke:#fff}
+.mk .new{stroke:#ff8a2a}
+.mk .path{stroke-width:9}
+.mk .dash{stroke-dasharray:13 11}
+.mk circle{stroke:#fff;stroke-width:2.5}
+.mk .dot{fill:var(--a)}
+.mk .dark{fill:#3a3a3c}
+.mk text{fill:#fff;font:700 21px var(--sans);text-anchor:middle}
+.bar{display:flex;align-items:center;gap:12px;margin-top:10px}
+.pp{flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--b2);border-radius:50%;background:none;color:var(--t1);cursor:pointer}
+.pp:hover{background:var(--s1)}
+.pp svg{width:14px;height:14px;fill:currentColor}
+.pp .go,.paused .pp .stop{display:none}
+.paused .pp .go{display:block}
+.scrub{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:20px;margin:0;background:none;cursor:pointer}
+.scrub::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--a),var(--a)) 0/var(--p,0%) 100% no-repeat var(--s2)}
+.scrub::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(var(--a),var(--a)) 0/var(--p,0%) 100% no-repeat var(--s2)}
+.scrub::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border:0;border-radius:50%;background:var(--a)}
+.scrub::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--a)}
+/* the idea in one picture: two general models, joined by vision tools and the latent space. Sizes in design px, --u each */
+.fuse{margin:28px 0 0;container-type:inline-size}
+.fuse-in{--u:calc(100cqw/912);position:relative;isolation:isolate;display:grid;grid-template-columns:200fr 420fr 200fr;column-gap:calc(46*var(--u))}
+.fuse p,.fuse ul{margin:0;padding:0}
+.llm{--c:#bf5700;--ct:#f0d0b6}.core{--c:var(--t1)}.vdm{--c:#1f4e8c;--ct:#c6d5e8}
+.sw{position:absolute;top:0;left:0;z-index:1;width:100%;height:calc(376*var(--u));pointer-events:none}
+.sw text{font:600 14px var(--sans);text-anchor:middle}
+.fp{display:flex;flex-direction:column;height:calc(376*var(--u));border:3px solid var(--c);border-radius:calc(28*var(--u));overflow:hidden}
+.fp .h{flex:none;height:calc(42*var(--u));color:var(--t1);background:var(--ct,none);font:600 calc(18*var(--u))/calc(42*var(--u)) var(--sans);text-align:center}
+.core .h{height:auto;padding-top:calc(4*var(--u));font-size:calc(20*var(--u));font-weight:700}
+.half{flex:1;display:flex;flex-direction:column;align-items:center;gap:calc(8.5*var(--u));padding-top:calc(26*var(--u))}
+.half+.half{padding-top:calc(20*var(--u));border-top:1.5px dashed #b9b9c1}
+.fuse .k{display:flex;align-items:center;gap:calc(6*var(--u));color:var(--t1);font:600 calc(15*var(--u))/1.3 var(--sans)}
+.fuse .say{padding:calc(5*var(--u)) calc(12*var(--u));border-radius:calc(14*var(--u));background:var(--s1);color:var(--t1);font:400 calc(14.5*var(--u))/1.35 var(--sans)}
+.fuse ul{display:flex;gap:calc(4*var(--u));list-style:none}
+.fuse li{padding:calc(4*var(--u)) calc(9*var(--u));border-radius:99px;background:var(--c);color:#fff;font:600 calc(12.5*var(--u))/1.3 var(--sans)}
+.fuse li.no{background:var(--ct);color:#8a3f00}
+.fuse .duo{position:relative;flex:none;display:flex;width:calc(179*var(--u));aspect-ratio:1440/544;border-radius:calc(4*var(--u));overflow:hidden;background:var(--s1)}
+.duo>*{display:block;position:relative;flex:1 1 0;min-width:0;overflow:hidden}
+.duo video,.duo img{display:block;width:100%;height:100%;object-fit:cover}
+.duo span video{width:200%;max-width:none} /* one half of a side-by-side file */
+.duo span.r video{margin-left:-100%}
+.duo::before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:50%;border-left:1.5px dashed #fff}
+.duo.go::after{content:"";position:absolute;z-index:2;top:50%;left:50%;width:calc(17*var(--u));height:calc(17*var(--u));transform:translate(-50%,-50%);border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M1 6.5h9V1l11 9-11 9v-5.5H1z' fill='%234a4a4f'/%3E%3C/svg%3E") 55% 50%/56% no-repeat}
+.to{display:block;flex:none;width:calc(18*var(--u));height:calc(16*var(--u))}
+.to.down{transform:rotate(90deg)}
+.fuse .s{color:var(--t3);font:400 calc(12.5*var(--u))/1.35 var(--sans);text-align:center}
+.mid{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,calc(156*var(--u)));justify-content:center;gap:calc(19*var(--u));align-items:start;margin-top:calc(89*var(--u))}
+.mid>div{position:relative;display:grid;grid-template-columns:100%;justify-items:center}
+.mid .pic{display:block;width:100%;aspect-ratio:960/544;border-radius:calc(4*var(--u));overflow:hidden;object-fit:cover}
+.mid .pic img{display:block;width:100%;height:100%}
+.mid .pic svg{position:absolute;inset:0;width:100%;height:100%}
+.mid .pic path{stroke:#fff}
+.fuse .t{margin-top:calc(8*var(--u));color:var(--t1);font:700 calc(16*var(--u))/1.3 var(--sans)}
+.mid p{white-space:nowrap}
+.fuse .cap{margin-top:12px;color:var(--c);font:600 max(13px,calc(15.5*var(--u)))/1.35 var(--sans);text-align:center}
+@container (max-width:759px){
+  .fuse-in{--u:1px;max-width:420px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
+  .sw{display:none}
+  .fc{position:relative;display:flex;flex-direction:column}
+  .fuse .cap{order:-1;margin:0 0 8px}
+  .fc+.fc{padding-top:52px}
+  .fc+.fc::before,.fc+.fc::after{position:absolute;top:10px;left:calc(50% - 26px);color:#bf5700;font:600 24px/1.2 var(--sans);content:"↓"}
+  .fc+.fc::after{left:calc(50% + 6px);color:#1f4e8c;content:"↑"}
+  .fp{height:auto}
+  .llm .fp,.vdm .fp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .llm .h,.vdm .h{grid-column:1/-1}
+  .half,.half+.half{padding:14px 0 16px}
+  .half+.half{border-top:0;border-left:1.5px dashed #b9b9c1}
+  .fuse .duo{width:calc(100% - 14px)}
+  .fuse li{padding:4px 8px;font-size:12px}
+  .mid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 12px 18px}
+  .mid .t{font-size:14px}
+  .mid .s{white-space:normal;text-wrap:balance}
+}
+@container (max-width:320px){
+  .fuse li{padding:3px 6px;font-size:11px}
+  .fuse .k{font-size:13px}
+  .mid .t{font-size:12.5px}
+}
+/* end of the picture */
+/* One shot, five time samples. The 1280-unit layout follows the editable method figure. */
+.sbatch{margin:32px 0 0;container-type:inline-size;scroll-margin-top:64px}
+.sb{--u:calc(100cqw / 1280);--blue:#204e8c;--ink:#4a4a4f;position:relative;aspect-ratio:1280/712;text-align:center;font:700 calc(18*var(--u))/1.2 var(--sans);color:var(--t1)}
+.sb :where(b,span){color:inherit;font-weight:inherit}
+.sb img{display:block;width:100%;height:100%;object-fit:cover}
+.sb-wires{position:absolute;inset:0;width:100%;pointer-events:none;fill:none}
+.sb-pos{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u))}
+.sb-ask{padding:.42em 0;background:var(--s1);border-radius:99px;font-size:.97em;font-weight:400}
+.sb-title,.sb-end{font-size:1.42em;color:var(--a)}
+.sb-end{color:var(--blue)}
+.sb-loop{height:calc(103*var(--u));display:flex;justify-content:center;align-items:center;gap:calc(9*var(--u));border:calc(3.8*var(--u)) solid var(--a);border-radius:calc(18*var(--u))}
+.sb-loop b{width:calc(var(--button,61)*var(--u));line-height:calc(47*var(--u));background:var(--a);color:#fff;border-radius:.5em;white-space:nowrap}
+.sb-loop .observe{background:white;color:var(--t3);outline:1.4px dashed #8d9bb0;outline-offset:-1px;font-weight:400}
+.sb .tool{background:var(--ink);color:#fff}
+.sb .redraw{background:var(--blue);color:#fff}
+.sb-trace{font-size:1.13em}
+.sb-reel{--holes:repeating-linear-gradient(#fff 0 calc(8.5*var(--u)),transparent 0 calc(14*var(--u)));display:grid;gap:calc(4*var(--u));padding:calc(4*var(--u)) calc(12*var(--u));border-radius:calc(7*var(--u));background:var(--holes) left calc(3*var(--u)) center, var(--holes) right calc(3*var(--u)) center,var(--t1);background-size:calc(6*var(--u)) calc(100% - 8*var(--u));background-repeat:no-repeat}
+.sb-reel span{position:relative;aspect-ratio:142/80}
+.sb-reel b{position:absolute;top:6%;left:3.5%;display:grid;place-items:center;width:1.5em;aspect-ratio:1;color:white;background:#1d1d1fe0;font-size:.8em;border-radius:50%}
+.sb-tags b{position:absolute;top:calc(232*var(--u));left:calc(var(--x)*var(--u));transform:translateX(-50%);width:calc(var(--w)*var(--u));line-height:2;border-radius:99px}
+.sb-column{display:grid;gap:calc(16*var(--u));padding:calc(8*var(--u));outline:1.3px dashed var(--t1);border-radius:calc(10*var(--u))}
+.sb-column span,.sb-masks svg{position:relative;display:block;height:calc(68*var(--u));width:100%}
+.sb-track span::after{content:"";position:absolute;inset:var(--inset) 35%;border:calc(2.4*var(--u)) solid white;mask:conic-gradient(at 32% 24%,transparent 0 75%,black 0) 0 0/100% 100%,conic-gradient(at 68% 24%,black 0 25%,transparent 0),conic-gradient(at 32% 76%,transparent 0 50%,black 0 75%,transparent 0),conic-gradient(at 68% 76%,transparent 0 25%,black 0 50%,transparent 0);filter:drop-shadow(0 0 1px black)}
+.sb-masks svg{background:var(--t1);fill:#7f9fc9;border-radius:calc(3*var(--u))}
+.sb-masks path+path{fill:white}
+.sb-column>b{position:absolute;top:calc(100% + 7*var(--u));justify-self:center;white-space:nowrap}
+.sb-write{font-weight:400;color:var(--ink);font-size:.86em}
+.sb-read{color:var(--blue);font-size:.86em}
+/* x1 seeds the branch. Each subsequent source state feeds the matching blend. */
+.sb-chart{height:calc(370*var(--u));white-space:nowrap}
+.sb-cache{position:absolute;top:calc(41*var(--u));left:calc(8*var(--u));width:calc(442*var(--u));display:grid;grid-template-columns:repeat(8,1fr);gap:calc(10*var(--u));padding:calc(8*var(--u)) calc(10*var(--u));outline:1.3px dashed var(--ink);border-radius:.5em}
+.sb-cache b{background:var(--s1);border-radius:.25em;font-size:1.22em;line-height:calc(42*var(--u))}
+.sb-chart .sb-read{background:white}
+.sb-steps{display:grid;grid-template-columns:repeat(7,1fr);gap:calc(20*var(--u));font-size:1.12em;line-height:calc(50*var(--u))}
+.sb-steps b{border-radius:.25em;background:#b4c8e1}
+.sb-steps b:nth-child(n+3){background:#7f9fc9}
+.sb-steps b:nth-child(n+5){background:#4c76ac;color:white}
+.sb-steps b:last-child{background:var(--blue)}
+.sb-vae{line-height:calc(50*var(--u));color:var(--blue);outline:calc(2.2*var(--u)) solid var(--blue);border-radius:.4em}
+.sb-blend{position:absolute;left:calc(8*var(--u));top:calc(242*var(--u));width:calc(477*var(--u));display:grid;grid-template-columns:minmax(0,135fr) 36fr minmax(0,135fr) 36fr minmax(0,135fr);font-size:.91em}
+.sb-blend img{height:auto;aspect-ratio:3/2;margin-bottom:.62em}
+.sb-blend i{font:700 1.6em/1 var(--sans);color:var(--ink);align-self:start;line-height:calc(90*var(--u))}
+/* Narrow screens: time runs across each strip; operations run down the page. */
+@container (max-width:759px){
+  .sb{--u:min(1px,100cqw / 509);display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-items:center;gap:12px 22px;max-width:509px;margin:auto;aspect-ratio:auto;font-size:14px}
+  .sb>.sb-pos,.sb-tags{position:relative;inset:auto;width:100%;grid-column:1/-1}
+  .sb>.sb-wires{height:0;overflow:hidden} /* keep marker definitions available to the chart */
+  .sb-ask{padding:7px 4px;text-wrap:balance}
+  .sb-title,.sb-end{font-size:18px}
+  .sb>.sb-single{grid-column:auto;width:100%;max-width:148px;justify-self:end}
+  .sb>.sb-single+.sb-single{justify-self:start}
+  .sb-single+.sb-single::before{content:"→";position:absolute;right:100%;width:22px;top:50%;transform:translateY(-50%);color:var(--t3)}
+  .sb-reel{padding:4px 10px;gap:4px;border-radius:6px;--holes:repeating-linear-gradient(#fff 0 6px,transparent 0 10px);background-size:4px calc(100% - 8px)}
+  .sb-reel:not(.sb-single),.sb-column{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sb-reel:not(.sb-single) b{font-size:10px}
+  .sb-loop{height:auto;padding:10px 6px;border:2px solid var(--a);border-radius:12px;display:grid;grid-template-columns:1.2fr repeat(4,1fr) 1.65fr;gap:6px;font-size:12px}
+  .sb-loop b{width:auto;line-height:28px}
+  .sb-loop b:nth-child(4),.sb-loop b:nth-child(8){grid-column:span 2}
+  .sb-trace{font-size:14px}
+  .sb-tags{display:flex;align-items:center;justify-content:center;gap:10px}
+  .sb-tags b{position:static;transform:none;width:auto;padding:0 12px;font-size:13px}
+  .sb-column{gap:5px;padding:6px;border-radius:8px;margin-top:18px}
+  .sb-column span,.sb-masks svg{height:auto;aspect-ratio:100/68}
+  .sb-track span::after{border-width:1.5px}
+  .sb-column>b{top:auto;bottom:calc(100% + 5px);font-size:13px}
+  .sb>.sb-write,.sb>.sb-read{font-size:13px}
+  .sb>.sb-write::after,.sb>.sb-read::after,.sb-chart::after{content:" ↓"}
+  .sb>.sb-chart{font-size:calc(18*var(--u));margin:0 auto 22px}
+  .sb-chart::after{position:absolute;left:0;top:100%;width:100%;color:var(--blue);font-size:18px}
+}
+/* technical details, told as one article: a single column, in which text, equations and pictures share both edges */
+.art{color:var(--t1);font-size:18px;line-height:1.7}
+.art>p{margin:0 0 18px;text-wrap:pretty}
+.art>h2{margin-bottom:16px}
+.art>h3{margin:72px 0 14px;font-size:24px;line-height:1.25;letter-spacing:-.4px;text-wrap:balance}
+.art>figure{margin:34px 0;color:var(--t2);font-size:16px;line-height:1.6}
+.art>.note{color:var(--t3);font-size:15px}
+.art sup{font-size:.72em;line-height:0}
+.art sup a{margin-left:1px;font-weight:600}
+.nw{white-space:nowrap}
+.ways{margin:30px 0;border-bottom:1px solid var(--b2)}
+.ways>div{display:grid;grid-template-columns:52px minmax(0,1fr) auto;padding:17px 0 18px;border-top:1px solid var(--b2)}
+.ways span{color:var(--a);font-size:14px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums}
+.ways h4{margin:0;font-size:18px;line-height:28px}
+.ways p{grid-column:2/-1;margin:2px 0 0;color:var(--t2);font-size:16px;line-height:1.6}
+.ways .in{grid-column:3;margin:0;color:var(--t3);font-size:15px;line-height:28px}
+.refs{margin:0;padding-left:24px;color:var(--t2);font-size:15px;line-height:1.75}
+.refs li{padding-left:4px;scroll-margin-top:72px}
+.refs li:target{background:var(--aw)}
+.figure-note{margin:14px 0 0;font-size:14px;line-height:1.5;text-wrap:pretty}
+.figure-note a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.figure-note a:first-child{margin-right:6px;text-decoration:none}
+.figure-note .source{color:#204e8c}
+.art>[id]{scroll-margin-top:68px}
+#model-results{container-type:inline-size}
+#model-results .plot-head{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--t3)}
+#model-results .plot-head b{margin-right:auto;font-size:16px;letter-spacing:-.2px}
+#model-results .chip{gap:5px}
+#model-results .plot{display:block;width:100%;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;font-variant-numeric:tabular-nums}
+#model-results .plot>*{pointer-events:none}
+#model-results .plot:active{cursor:grabbing}
+#model-results .ridge{stroke-linejoin:round;stroke-linecap:round}
+#model-results .plot text{paint-order:stroke;stroke:white;stroke-width:3px;stroke-linejoin:round}
+@container (max-width:470px){
+  #model-results .plot-head{gap:8px;font-size:12px}
+  #model-results .plot-head b{font-size:14px}
+  #model-results .chip{padding:5px 8px}
+}
+@container (max-width:400px){
+  #model-results .chip span{display:none}
+  #model-results .chip{padding:8px}
+}
+@container (max-width:340px){
+  #model-results .plot-head{gap:5px}
+  #model-results .plot-head b{font-size:13px}
+  #model-results .hint span{display:none}
+}
+#latent-pixel .figure-note{margin:0 0 14px}
+#latent-pixel .provenance{margin:12px 0 0;color:var(--t3);font-size:12.5px;line-height:1.5;text-wrap:pretty}
+@media (max-width:640px){
+  #teaser{padding-top:24px}
+  .ops{grid-template-columns:minmax(0,1fr);gap:28px}
+  #op-effect[data-mode=split] .tag{inset:5px auto auto 5px;padding:2px 5px;font-size:10px}
+  .film-tools .pp{width:36px;height:36px}
+  .film-tools p{flex:1;min-height:3em;line-height:1.5;align-items:center;gap:8px}
+  .chapter{flex-basis:42%;min-width:130px}
+  .ex-h .seg button{padding:0 6px;font-size:12px}
+  .ex{padding:12px}
+  .ex-h .seg{margin-left:0}
+  .ex-h .seg button{height:30px}
+  .art{font-size:17px;line-height:1.65}
+  .art>h3{margin-top:56px;font-size:21px}
+  .art>figure{margin:28px 0}
+  .ways>div{grid-template-columns:38px minmax(0,1fr)}
+  .ways .in{grid-column:2;margin-bottom:4px;line-height:1.5}
+}
+</style>
+<link rel="stylesheet" href="assets/shots/gallery.css">
+<link rel="stylesheet" href="assets/walkthrough/project.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="index.html">FreeDirector</a>
+    <div class="tl-row">
+      <a class="tl" href="essay.html">Essay</a>
+      <a class="tl" href="#top" aria-current="page">Project</a>
+    </div>
+    <button type="button" id="contents-toggle" aria-label="Page contents" aria-expanded="false" aria-controls="contents" hidden>
+      <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h1m4 0h11M2 10h1m4 0h11M2 16h1m4 0h11"/></svg>
+      <span>Contents</span>
+    </button>
+  </div>
+</nav>
+
+<nav id="contents" aria-label="On this page">
+  <div class="lbl">On this page</div>
+  <a href="#top">Overview</a>
+  <a href="#teaser" class="subsection">Teaser</a>
+  <a href="#films">Any video editing</a>
+  <a href="#scenes" class="subsection">New endings</a>
+  <a href="#continuity" class="subsection">Continuity fixes</a>
+  <a href="#operators">Operators</a>
+  <a href="#op-remove" class="subsection">Position &amp; count</a>
+  <a href="#op-look" class="subsection">Look &amp; effects</a>
+  <a href="#op-replace" class="subsection">Replacement</a>
+  <a href="#assets">Assets</a>
+  <a href="#comparison">Model comparison</a>
+  <a href="#tech">Technical details</a>
+  <a href="#latents" class="subsection">Pixels and latents</a>
+  <a href="#control" class="subsection">Latent control</a>
+  <a href="#walkthroughs" class="subsection">Edit walkthroughs</a>
+  <a href="#shots" class="subsection">Whole shots</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1 class="title"><span class="wordmark">FreeDirector</span><span class="sr">: </span><span class="tagline"><span class="acc">Precise and Efficient</span> Video Editing with Latent Control Systems</span></h1>
+    <p class="authors">
+      <a href="https://jerryfeng2003.github.io/" target="_blank" rel="author noopener" aria-describedby="austin">Tianrui Feng<sup aria-hidden="true">1</sup></a>
+      <a href="https://andy-yang-1.github.io/" target="_blank" rel="author noopener" aria-describedby="berkeley">Shuo Yang<sup aria-hidden="true">2</sup></a>
+      <a href="https://haochengxi.github.io/" target="_blank" rel="author noopener" aria-describedby="berkeley">Haocheng Xi<sup aria-hidden="true">2</sup></a>
+      <a href="https://bowenxue.me/" target="_blank" rel="author noopener" aria-describedby="berkeley">Bowen Xue<sup aria-hidden="true">2</sup></a>
+      <a href="https://people.eecs.berkeley.edu/~istoica/" target="_blank" rel="author noopener" aria-describedby="berkeley">Ion Stoica<sup aria-hidden="true">2</sup></a>
+      <a href="https://www.cs.utexas.edu/~akella/" target="_blank" rel="author noopener" aria-describedby="austin">Aditya Akella<sup aria-hidden="true">1</sup></a>
+      <a href="https://www.chenfengx.com/" target="_blank" rel="author noopener" aria-describedby="austin">Chenfeng Xu<sup aria-hidden="true">1</sup></a>
+    </p>
+    <p class="affiliations">
+      <a id="austin" href="https://www.utexas.edu/" target="_blank" rel="noopener"><sup aria-hidden="true">1</sup> UT Austin</a>
+      <a id="berkeley" href="https://www.berkeley.edu/" target="_blank" rel="noopener"><sup aria-hidden="true">2</sup> UC Berkeley</a>
+    </p>
+  </div>
+</header>
+
+<section id="teaser" aria-label="Teaser">
+  <div class="wrap">
+    <div class="reel">
+      <video src="assets/project/teaser.mp4" poster="assets/project/teaser.jpg" muted loop playsinline controls preload="none" aria-label="Nine edits, from a seaside scooter ride to alternate endings for Chainsaw Man, Titanic and The Amazing Spider-Man 2"></video>
+    </div>
+    <div class="ops">
+      <div>
+        <h3>Precise</h3>
+        <video src="assets/project/precise.mp4" poster="assets/project/precise.jpg" muted loop playsinline controls preload="none" aria-label="Swap a cup for a glass, remove one apple, recolor a coat and turn a lighthouse into a windmill"></video>
+        <p>Change the cup, keep the grip. Recolor the coat, leave the street untouched.</p>
+      </div>
+      <div>
+        <h3>Efficient</h3>
+        <video src="assets/project/efficient.mp4" poster="assets/project/efficient.jpg" muted loop playsinline controls preload="none" aria-label="Move a balloon and a pedestrian to the left, then reverse a sailboat’s course"></video>
+        <p>The balloon, the pedestrian and the sailboat each took 6 model passes instead of 8.</p>
+      </div>
+      <div>
+        <h3>Any video</h3>
+        <video src="assets/project/any.mp4" poster="assets/project/any.jpg" muted loop playsinline controls preload="none" aria-label="A sparrow turns mechanical. In Titanic, Jack opens his eyes and Rose smiles."></video>
+        <p>Give a sparrow clockwork wings. In <i>Titanic</i>, Jack wakes up and Rose smiles.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<section id="films" aria-labelledby="films-title">
+  <div class="wrap">
+    <h2 id="films-title">Any video editing</h2>
+    <article class="film-cut" id="scenes" aria-labelledby="scenes-title">
+      <h3 id="scenes-title">A second take on the endings that broke our hearts</h3>
+      <div class="reel">
+        <video src="assets/films/scenes.mp4" poster="assets/project/scenes.jpg" muted loop playsinline controls preload="none" aria-labelledby="scenes-title"></video>
+      </div>
+    </article>
+    <article class="film-cut" id="continuity" aria-labelledby="continuity-title">
+      <h3 id="continuity-title">Now you see the blooper. Now you don’t.</h3>
+      <div class="reel">
+        <video src="assets/project/continuity.mp4" poster="assets/project/continuity.jpg" muted loop playsinline controls preload="none" aria-labelledby="continuity-title"></video>
+      </div>
+    </article>
+    <template id="film-controls">
+      <div class="film-tools">
+        <p><span></span><b></b></p>
+        <div>
+          <button type="button" class="pp" aria-label="Previous chapter"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2 5 8l6 6"/></svg></button>
+          <button type="button" class="pp" aria-label="Next chapter"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 2 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="row-scroll chapters" role="group" aria-label="Chapters"></div>
+    </template>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<section id="operators">
+  <div class="wrap">
+    <h2>Operators</h2>
+    <nav class="jump" aria-label="Operators">
+      <a class="chip" href="#op-remove">Remove</a>
+      <a class="chip" href="#op-mirror">Mirror</a>
+      <a class="chip" href="#op-move">Move</a>
+      <a class="chip" href="#op-count">Count</a>
+      <a class="chip" href="#op-duplicate">Duplicate</a>
+      <a class="chip" href="#op-look">Look</a>
+      <a class="chip" href="#op-effect">Effect</a>
+      <a class="chip" href="#op-replace">Replace</a>
+      <a class="chip" href="#op-replace-shape">Replace shape</a>
+    </nav>
+    <article class="ex cmp" id="op-remove" data-mode="split" data-map="assets/rerun2/media/clean/changes_cafe.mp4">
+      <div class="ex-h"><h3>Remove</h3><p>the women behind</p></div>
+      <div class="cmp-media">
+        <figure class="pane pa"><video src="assets/rerun2/media/takes/r2_src_cafe_cond.mp4" muted loop playsinline preload="none" aria-label="Original"></video><svg class="mk" viewBox="0 0 960 544" aria-hidden="true"><rect class="new dash" x="410" y="303" width="107" height="139" rx="10"/><rect class="new dash" x="582" y="302" width="130" height="131" rx="10"/><g transform="translate(517 303)"><circle class="dot" r="17"/><path class="x" d="M-6-6 6 6M6-6-6 6"/></g><g transform="translate(712 302)"><circle class="dot" r="17"/><path class="x" d="M-6-6 6 6M6-6-6 6"/></g></svg><span class="tag">Original</span></figure>
+        <figure class="pane pb"><video src="assets/rerun2/media/takes/r2_cafe_t6.mp4" muted loop playsinline preload="none" aria-label="Edited"></video><svg class="mk" viewBox="0 0 960 544" aria-hidden="true"><rect class="was dash" x="410" y="303" width="107" height="139" rx="10"/><rect class="was dash" x="582" y="302" width="130" height="131" rx="10"/></svg><span class="tag">Edited</span></figure>
+      </div>
+    </article>
+    <article class="ex cmp" id="op-mirror" data-mode="split" data-map="assets/clean/changes_sailboat.mp4">
+      <div class="ex-h"><h3>Mirror</h3><p>the sailboat</p></div>
+      <div class="cmp-media">
+        <figure class="pane pa"><video src="assets/takes/sailboat_original.mp4" muted loop playsinline preload="none" aria-label="Original"></video><svg class="mk" viewBox="0 0 960 544" aria-hidden="true"><path class="was path" d="M238 486H590M566 462l24 24-24 24"/></svg><span class="tag">Original</span></figure>
+        <figure class="pane pb"><video src="assets/takes/sailboat_edit.mp4" muted loop playsinline preload="none" aria-label="Edited"></video><svg class="mk" viewBox="0 0 960 544" aria-hidden="true"><path class="new path" d="M720 486H338M362 462l-24 24 24 24"/></svg><span class="tag">Edited</span></figure>
+      </div>
+    </article>
+    <article class="ex cmp" id="op-move" data-mode="split" data-map="assets/direct/clean/changes_rain.mp4">
+      <div class="ex-h"><h3>Move</h3><p>her left</p></div>
+      <div class="cmp-media">
+        <figure class="pane pa"><video src="assets/rerun2/media/takes/r2_src_rain.mp4" muted loop playsinline preload="none" aria-label="Original"></video><svg class="mk" viewBox="0 0 960 544" aria-hidden="true"><rect class="was" x="353" y="196" width="242" height="345" rx="10"/><rect class="new dash" x="97" y="196" width="243" height="345" rx="10"/><path class="new path" d="M440 420H236M260 396l-24 24 24 24"/></svg><span class="tag">Original</span></figure>
+        <figure class="pane pb"><video src="assets/direct/takes/r3_rain_t1.mp4" muted loop playsinline preload="none" aria-label="Edited"></video><svg class="mk" viewBox="0 0 960 544" aria-hidden="true"><rect class="was dash" x="353" y="196" width="242" height="345" rx="10"/><rect class="new" x="97" y="196" width="243" height="345" rx="10"/></svg><span class="tag">Edited</span></figure>
+      </div>
+    </article>
+    <article class="ex cmp" id="op-count" data-mode="split" data-map="assets/direct/clean/changes_apples.mp4">
+      <div class="ex-h"><h3>Count</h3><p>five apples to four</p></div>
+      <div class="cmp-media">
+        <figure class="pane pa"><video src="assets/direct/takes/r2_src_apples.mp4" muted loop playsinline preload="none" aria-label="Original"></video><svg class="mk" viewBox="0 0 960 544" aria-hidden="true"><g transform="translate(285 299)"><circle class="dark" r="18"/><text dy=".36em">1</text></g><g transform="translate(355 302)"><circle class="dark" r="18"/><text dy=".36em">2</text></g><g transform="translate(425 313)"><circle class="dark" r="18"/><text dy=".36em">3</text></g><g transform="translate(508 301)"><circle class="dark" r="18"/><text dy=".36em">4</text></g><g transform="translate(599 306)"><circle class="dark" r="18"/><text dy=".36em">5</text></g></svg><span class="tag">Original</span></figure>
+        <figure class="pane pb"><video src="assets/direct/takes/r3_apples_t3.mp4" muted loop playsinline preload="none" aria-label="Edited"></video><svg class="mk" viewBox="0 0 960 544" aria-hidden="true"><g transform="translate(285 299)"><circle class="dot" r="18"/><text dy=".36em">1</text></g><g transform="translate(355 302)"><circle class="dot" r="18"/><text dy=".36em">2</text></g><g transform="translate(425 313)"><circle class="dot" r="18"/><text dy=".36em">3</text></g><g transform="translate(508 301)"><circle class="dot" r="18"/><text dy=".36em">4</text></g></svg><span class="tag">Edited</span></figure>
+      </div>
+    </article>
+    <article class="ex cmp" id="op-duplicate" data-mode="split" data-map="assets/project/changes_kite.mp4">
+      <div class="ex-h"><h3>Duplicate</h3><p>the red kite</p></div>
+      <div class="cmp-media">
+        <figure class="pane pa"><video src="assets/takes/kite_original.mp4" muted loop playsinline preload="none" aria-label="Original"></video><span class="tag">Original</span></figure>
+        <figure class="pane pb"><video src="assets/project/two_kites.mp4" muted loop playsinline preload="none" aria-label="Edited"></video><svg class="mk" viewBox="0 0 960 544" aria-hidden="true"><circle class="new dash" cx="445" cy="170" r="58"/></svg><span class="tag">Edited</span></figure>
+      </div>
+    </article>
+    <article class="ex cmp" id="op-look" data-mode="split" data-map="assets/direct/clean/changes_raincoat.mp4">
+      <div class="ex-h"><h3>Look</h3><p>yellow coat to red</p></div>
+      <div class="cmp-media">
+        <figure class="pane pa"><video src="assets/rerun2/media/takes/r2_src_rain.mp4" muted loop playsinline preload="none" aria-label="Original"></video><span class="tag">Original</span></figure>
+        <figure class="pane pb"><video src="assets/direct/takes/r3_raincoat_t3.mp4" muted loop playsinline preload="none" aria-label="Edited"></video><span class="tag">Edited</span></figure>
+      </div>
+    </article>
+    <article class="ex cmp" id="op-effect" data-mode="split" data-shot="6.05,6.75" data-rate=".4">
+      <div class="ex-h"><h3>Effect</h3><p>engine on fire</p></div>
+      <div class="cmp-media">
+        <figure class="pane pa"><video src="assets/method/case/final_sbs.mp4#t=6.05" muted loop playsinline preload="none" aria-label="Original"></video><span class="tag">Original</span></figure>
+        <figure class="pane pb"><video src="assets/method/case/final_sbs.mp4#t=6.05" muted loop playsinline preload="none" aria-label="Edited"></video><span class="tag">Edited</span></figure>
+      </div>
+    </article>
+    <article class="ex cmp" id="op-replace" data-mode="split" data-map="assets/objects/clean/changes_cup_glass.mp4">
+      <div class="ex-h"><h3>Replace</h3><p>the cup with a glass</p></div>
+      <div class="cmp-media">
+        <figure class="pane pa"><video src="assets/rerun2/media/takes/r2_src_cafe_full.mp4" muted loop playsinline preload="none" aria-label="Original"></video><span class="tag">Original</span></figure>
+        <figure class="pane pb"><video src="assets/objects/takes/o1_cup_glass_t1.mp4" muted loop playsinline preload="none" aria-label="Edited"></video><span class="tag">Edited</span></figure>
+      </div>
+    </article>
+    <article class="ex cmp" id="op-replace-shape" data-mode="split" data-map="assets/objects/clean/changes_lighthouse_windmill.mp4">
+      <div class="ex-h"><h3>Replace shape</h3><p>lighthouse to windmill</p></div>
+      <div class="cmp-media">
+        <figure class="pane pa"><video src="assets/objects/takes/r2_src_lighthouse.mp4" muted loop playsinline preload="none" aria-label="Original"></video><span class="tag">Original</span></figure>
+        <figure class="pane pb"><video src="assets/objects/takes/o1_lighthouse_windmill_t1.mp4" muted loop playsinline preload="none" aria-label="Edited"></video><span class="tag">Edited</span></figure>
+      </div>
+    </article>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<section id="assets" aria-labelledby="assets-title">
+  <div class="wrap">
+    <h2 id="assets-title">Assets</h2>
+    <p class="sub">One chase, five shots. Pick an edit below to compare it with the original.</p>
+    <div class="gallery" role="region" aria-label="Chase edits" aria-roledescription="carousel">
+      <article class="ex cmp" data-mode="split" data-map="assets/shots/toy-changes.mp4" aria-label="Chase edit">
+        <div class="ex-h"><h3 aria-live="polite" id="shot-title">Turn the T. rex into a wind-up toy.</h3></div>
+        <div class="cmp-media">
+          <figure class="pane pa"><video src="assets/shots/toy.mp4" muted loop playsinline preload="none" aria-label="Original"></video><span class="tag">Original</span></figure>
+          <figure class="pane pb"><video src="assets/shots/toy.mp4" poster="assets/shots/poster.jpg" muted loop playsinline preload="none" aria-label="Edited"></video><span class="tag">Edited</span></figure>
+        </div>
+      </article>
+      <div class="film-tools" hidden>
+        <button type="button" class="pp" aria-label="Previous edit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2 5 8l6 6"/></svg></button>
+        <span>01 / 08</span>
+        <button type="button" class="pp" aria-label="Next edit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 2 6 6-6 6"/></svg></button>
+      </div>
+      <div class="takes" role="group" aria-label="Choose an edit">
+        <a href="assets/shots/toy.mp4" aria-current="true" title="Turn the T. rex into a wind-up toy."><img src="assets/shots/toy.jpg" alt="">Toy</a>
+        <a href="assets/shots/duck.mp4" title="Replace the T. rex with a giant rubber duck."><img src="assets/shots/duck.jpg" alt="">Duck</a>
+        <a href="assets/shots/kitten.mp4" title="Send a giant orange kitten down the street."><img src="assets/shots/kitten.jpg" alt="">Kitten</a>
+        <a href="assets/shots/sneeze.mp4" title="Make the T. rex sneeze."><img src="assets/shots/sneeze.jpg" alt="">Sneeze</a>
+        <a href="assets/shots/mirror.mp4" title="Mirror the couple, but keep the street signs in place."><img src="assets/shots/mirror.jpg" alt="">Mirror</a>
+        <a href="assets/shots/remove.mp4" title="Remove the bystander in front of the car on the left."><img src="assets/shots/remove.jpg" alt="">Remove</a>
+        <a href="assets/shots/fire.mp4" title="Set the jet’s engine on fire."><img src="assets/shots/fire.jpg" alt="">Fire</a>
+        <a href="assets/shots/move.mp4" title="Move the couple and their shadows to the right."><img src="assets/shots/move.jpg" alt="">Move</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<section id="comparison" aria-labelledby="comparison-title">
+  <div class="wrap">
+    <h2 id="comparison-title">Comparison with a frontier editing model</h2>
+    <p class="sub">Same clip, same edit request. What else changes?</p>
+    <template id="comparison-player">
+      <article class="ex" data-mode="edits">
+        <div class="ex-h">
+          <h3 aria-live="polite"></h3>
+          <div class="seg" role="group" aria-label="Comparison view">
+            <button type="button" data-view="edits" aria-pressed="true">Edits</button>
+            <button type="button" data-view="changes" aria-pressed="false">What changed</button>
+          </div>
+        </div>
+        <div class="cmp-media tri">
+          <video muted playsinline preload="none" aria-hidden="true"></video>
+          <figure>
+            <figcaption class="cap">Original<small data-mask>DAVIS mask</small></figcaption>
+            <canvas width="512" height="288" aria-label="Original video"></canvas>
+          </figure>
+          <figure class="reva">
+            <figcaption class="cap">FreeDirector<small data-score="freeDirector"></small></figcaption>
+            <canvas width="512" height="288" aria-label="FreeDirector result"></canvas>
+          </figure>
+          <figure>
+            <figcaption class="cap"><span data-model-label>Seedance</span><small data-score="seedance"></small></figcaption>
+            <div class="comparison-frame"><canvas width="512" height="288" aria-label="Seedance result"></canvas></div>
+          </figure>
+        </div>
+        <div class="bar">
+          <button type="button" class="pp" aria-label="Pause comparison">
+            <svg class="stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12H4zm5 0h3v12H9z"/></svg>
+            <svg class="go" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>
+          </button>
+          <input type="range" class="scrub" aria-label="Comparison frame" min="0" value="0">
+        </div>
+        <p class="map-note" data-mask>The replay shows differences outside the mask at 4× contrast. Higher PSNR means less background change.</p>
+        <p class="map-note" data-full-frame hidden>The replay shows differences across the whole frame at 4× contrast. Brighter pixels changed more.</p>
+      </article>
+      <div class="film-tools" hidden>
+        <button type="button" class="pp" aria-label="Previous comparison"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2 5 8l6 6"/></svg></button>
+        <span></span>
+        <button type="button" class="pp" aria-label="Next comparison"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 2 6 6-6 6"/></svg></button>
+      </div>
+    </template>
+    <div class="gallery" role="region" aria-label="Side-by-side comparisons" aria-roledescription="carousel">
+      <div class="takes" role="group" aria-label="Choose a comparison">
+        <a href="assets/comparison/suv.mp4" aria-current="true" data-model="Seedance 2.6" data-free-director="29.30" data-seedance="22.37" title="Remove the silver SUV."><img src="assets/comparison/suv.jpg" alt="">Remove SUV</a>
+        <a href="assets/comparison/goose.mp4" data-model="Seedance 2.6" data-free-director="18.51" data-seedance="14.86" title="Replace the mallard duck with a white goose with an orange bill."><img src="assets/comparison/goose.jpg" alt="">Duck to goose</a>
+        <a href="assets/comparison/swan.mp4" data-model="Seedance 2.6" data-free-director="24.16" data-seedance="17.82" title="Change the color of the black swan to white."><img src="assets/comparison/swan.jpg" alt="">Recolor swan</a>
+        <a href="assets/comparison/fox.mp4" data-model="Seedance 2.5" title="Restyle the fox as a metallic robot fox."><img src="assets/comparison/fox.jpg" alt="">Robot fox</a>
+        <a href="assets/comparison/bottle.mp4" data-model="Seedance 2.5" title="Replace the white paper cup with a blue water bottle."><img src="assets/comparison/bottle.jpg" alt="">Cup to bottle</a>
+        <a href="assets/comparison/stool.mp4" data-model="Seedance 2.5" title="Remove the red stool."><img src="assets/comparison/stool.jpg" alt="">Remove stool</a>
+        <a href="assets/comparison/watering-can.mp4" data-model="Seedance 2.5" title="Change the color of the watering can to blue."><img src="assets/comparison/watering-can.jpg" alt="">Watering can</a>
+      </div>
+    </div>
+
+    <div class="film-cut" id="film-comparison">
+      <h3 id="film-comparison-title">Continuity fixes in <i>Yongzheng Dynasty</i> and <i>Gladiator</i></h3>
+      <p class="sub">The dashed boxes track missed or unintended edits. Watch the close-up replay without the boxes.</p>
+      <div class="gallery" role="region" aria-labelledby="film-comparison-title" aria-roledescription="carousel">
+        <div class="takes" role="group" aria-label="Choose a continuity fix">
+          <a href="assets/comparison/yongzheng-10.mp4" aria-current="true" data-model="Seedance 2.6" data-track="shadow"
+             data-method="After six generations left a shadow, we patched the steps with stone texture from the same shot."
+             title="Remove the crew’s shadow as it crosses the steps." data-note="The crew’s shadow is still visible on the steps.">
+            <img src="assets/comparison/yongzheng-10.jpg" alt="">Ep. 10 · Crew shadow</a>
+          <a href="assets/comparison/yongzheng-20.mp4" data-model="Seedance 2.6" data-track="costume"
+             data-method="We chose the first of three generated takes and softened the edge of the sleeve."
+             title="Replace the modern shirt and belt at lower left with a Qing robe and sash." data-note="The shirt and belt remain on the left. The robe on the right changes color instead.">
+            <img src="assets/comparison/yongzheng-20.jpg" alt="">Ep. 20 · Costume</a>
+          <a href="assets/comparison/gladiator.mp4" data-model="Seedance 2.6" data-track="cylinder" data-fps="24"
+             data-method="We masked the opening by hand and used optical flow to track a patch of nearby lining. No generation was needed."
+             title="Cover the modern gas cylinder, valve and pressure gauge inside the overturned chariot with dark lining."
+             data-note="At 3 seconds, the gray cylinder, metal valve and round gauge are still visible.">
+            <img src="assets/comparison/gladiator.jpg" alt="">Gladiator · Chariot</a>
+        </div>
+        <p class="map-note" data-replay><b>Our edit:</b> <span data-repair></span><br><b>Seedance 2.6:</b> <span data-observation></span></p>
+        <svg class="mk" viewBox="0 0 720 540" aria-hidden="true">
+          <g>
+            <rect class="new dash" rx="10"/>
+            <g><circle class="dot" r="18"/><path class="x" d="M-6-6 6 6M6-6-6 6"/></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<section id="tech">
+  <div class="wrap art">
+    <h2>Technical details</h2>
+    <p>There is <b>no need to train</b> a video editing model. We take a general video model, <span class="nw">VDN-H3,<sup><a href="#ref-1">[1]</a></sup></span> leave it unchanged, and edit inside its denoising. Below, we follow an edit from the request to the finished clip.</p>
+
+    <h3>Better models make a better editor</h3>
+    <p>Editing takes two kinds of knowledge: what to change, and how the result should look. An LLM has the first, and a video diffusion model has the second. What is missing between them is control: a way to change exactly one part of a video and keep the rest.</p>
+    <p>We therefore join the two with a <b>latent control system</b>. Computer vision tools turn the words of a request into exact cells in the video model’s latent space, the edit is made on those cells, and the video model redraws only what has to change.</p>
+    <p>The editor then grows with the models it stands on: a better LLM plans and checks better, and a better video model draws better. Here is how the parts fit together:</p>
+
+    <figure class="fuse" id="overview">
+      <svg class="sr" aria-hidden="true"><defs><symbol id="p-to" viewBox="0 0 22 20"><path d="M1 6.5h9V1l11 9-11 9v-5.5H1z" fill="#4a4a4f"/></symbol></defs></svg>
+      <div class="fuse-in">
+        <svg class="sw" viewBox="0 0 912 376" aria-hidden="true"><path d="M200 46C300 38 480 38 590 74L597.8 53.6L637.7 111.7L569.2 128.4L577 108C470 96 325 99 290 118C246 142 246 252 200 262z" fill="#bf5700" opacity=".06"/><path d="M200 46.6C225 44.6 255 43.4 287.7 42.9C320.3 42.3 355.6 43.1 391.2 44.9C426.8 46.6 462.6 50.3 496.4 55.2C530.2 60.1 561.8 67.4 589.2 76.4L590.8 71.6C563.2 62.6 531 56.4 497 51.4C463 46.5 427 43.9 391.3 42.1C355.7 40.4 320.3 40.5 287.6 41C255 41.6 225 43.4 200 45.4zM200.1 262.6C211.8 260.1 220.6 251.3 227.9 239C235.1 226.9 241 211.5 246.6 195.6C252.2 179.7 258 163.5 264.9 149.7C271.6 136.1 279.9 125.1 290.7 119.2C299.3 114.5 314.8 111.1 334.8 108.4C354.9 105.6 379.6 104.1 406.6 103.3C433.5 102.5 462.7 102.9 491.9 104C521 105.1 550 107.5 576.7 110.5L577.3 105.5C550.5 102.5 521.3 100.7 492 99.6C462.8 98.5 433.5 98.7 406.4 99.5C379.4 100.3 354.6 102.3 334.3 105.1C313.9 107.9 298.2 112 289.3 116.8C278.1 122.9 269.9 134.6 262.8 148.7C255.9 162.6 250.5 179 244.9 194.9C239.3 210.8 233.8 226.2 226.7 238.3C219.6 250.2 211.2 258.9 199.9 261.4z" fill="#bf5700"/><path d="M590 74L597.8 53.6L637.7 111.7L569.2 128.4L577 108" fill="none" stroke="#bf5700" stroke-width="5" stroke-linejoin="miter" stroke-miterlimit="8"/><path d="M712 122C664 134 664 246 618 268C585 284 440 302 337 295L344.8 274.6L276.3 291.3L316.2 349.4L324 329C440 358 612 354 712 332z" fill="#1f4e8c" opacity=".06"/><path d="M711.9 121.4C699.7 124.5 690.5 133.7 682.9 146.4C675.4 159 669.3 174.8 663.4 190.9C657.5 207 651.5 223.3 644.3 237.1C637.3 250.6 628.7 261.4 617.4 266.8C609.2 270.7 594 274.6 574.3 278.4C554.5 282.2 530.1 285.4 503.5 288.2C477 291 448.2 292.8 419.6 293.8C391.1 294.7 362.8 294.3 337.2 292.5L336.8 297.5C362.7 299.2 391.1 299.1 419.8 298.2C448.4 297.2 477.3 294.8 504 292C530.6 289.2 555.1 285.4 575 281.6C595 277.7 610.3 273.3 618.6 269.2C630.3 263.6 639 252.2 646.3 238.1C653.6 224.3 659.2 207.7 665.1 191.6C671 175.5 676.7 159.6 684.2 147.2C691.5 134.8 700.3 125.5 712.1 122.6zM711.9 331.4C686.9 336.9 657.4 341 625.4 344C593.4 347 559 348.2 524 348.3C489.1 348.3 453.6 346.3 419.7 342.9C385.8 339.6 353.5 333.8 324.6 326.6L323.4 331.4C352.5 338.7 385.2 343.3 419.3 346.7C453.4 350.1 488.9 351.1 524 351C559 350.9 593.6 348.8 625.6 345.8C657.6 342.8 687.1 338.1 712.1 332.6z" fill="#1f4e8c"/><path d="M337 295L344.8 274.6L276.3 291.3L316.2 349.4L324 329" fill="none" stroke="#1f4e8c" stroke-width="5" stroke-linejoin="miter" stroke-miterlimit="8"/><text x="352" y="80" fill="#bf5700">plan</text><text x="520" y="329" fill="#1f4e8c">edited video</text></svg>
+        <div class="fc llm">
+          <div class="fp">
+            <p class="h">LLM</p>
+            <div class="half">
+              <p class="k">Agentic Plan</p>
+              <p class="say">“Move her left”</p>
+              <svg class="to down" aria-hidden="true"><use href="#p-to"/></svg>
+              <ul><li>Select</li><li>Move</li><li>Refill</li></ul>
+            </div>
+            <div class="half">
+              <p class="k">Check</p>
+              <div class="duo"><video src="assets/overview/pair.mp4" poster="assets/overview/pair.jpg" muted loop playsinline preload="none" aria-label="The source beside the edit: she now stands on the left"></video></div>
+              <ul><li>✓ Keep</li><li class="no">✗ Redo</li></ul>
+            </div>
+          </div>
+          <p class="cap">Plan and check</p>
+        </div>
+        <div class="fc core">
+          <div class="fp">
+            <p class="h">FreeDirector</p>
+            <div class="mid">
+              <div><video class="pic" src="assets/overview/cv.mp4" poster="assets/overview/cv.jpg" muted loop playsinline preload="none" aria-label="The woman and her umbrella, detected and outlined in every frame"></video><p class="t">Computer vision tools</p><p class="s">detect, segment, track, pose, flow</p></div>
+              <div class="pic"><img src="assets/overview/latent.png" alt="The same frame in latent space: her cells move to the left"><svg viewBox="0 0 60 34" aria-hidden="true"><path d="M15 5h3v1h2v1h1v3h-1v1h-1v1h-1v3h1v1h1v5h1v9h-1v4h-14v-2h-1v-7h1v-4h1v-1h1v-1h1v-1h-5v-2h-1v-1h-1v-3h1v-1h1v-1h1v-1h1v-1h2v-1h4v-1h3z" fill="#fff" fill-opacity=".42" stroke-width=".3"/><path d="M31 5h3v1h2v1h2v1h2v1h2v1h1v1h1v1h1v1h1v4h-2v1h-4v1h-4v2h1v3h1v5h-1v1h-1v4h-14v-2h-1v-7h1v-4h1v-1h1v-1h1v-1h-5v-2h-1v-1h-1v-3h1v-1h1v-1h1v-1h1v-1h2v-1h4v-1h3z" fill="none" stroke-width=".6"/><path d="M29 26.5H19" stroke-width="1"/><path d="M15.8 26.5l4-1.9v3.8z" fill="#fff" stroke="none"/></svg></div>
+            </div>
+          </div>
+          <p class="cap">Select and move cells</p>
+        </div>
+        <div class="fc vdm">
+          <div class="fp">
+            <p class="h">Video diffusion</p>
+            <div class="half">
+              <p class="k">Map to latent space</p>
+              <div class="duo go"><span><video src="assets/overview/pair.mp4" poster="assets/overview/pair.jpg" muted loop playsinline preload="none" aria-label="The source video"></video></span><img src="assets/overview/latent-source.png" alt="The same frame in latent space"></div>
+            </div>
+            <div class="half">
+              <p class="k">Redraw</p>
+              <div class="duo go"><img src="assets/overview/latent-moved.png" alt="The latent after the move, only the region to redraw in full color"><span class="r"><video src="assets/overview/pair.mp4" poster="assets/overview/pair.jpg" muted loop playsinline preload="none" aria-label="The edited video"></video></span></div>
+              <p class="s">only the region</p>
+            </div>
+          </div>
+          <p class="cap">Redraw the street</p>
+        </div>
+      </div>
+      <figcaption class="figure-note"><a href="#overview">Fig. 1a</a> The <b class="acc">plan</b> moves the woman and umbrella together. The LLM checks the <b class="source">result</b> against the original.</figcaption>
+    </figure>
+
+    <figure id="model-results">
+      <div class="plot-head">
+        <b>Mean edit quality (0–100)</b>
+        <span class="hint">Drag<span> to rotate</span></span>
+        <button type="button" class="chip" aria-label="Reset chart view">
+          <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 .5 5"/></svg><span>Reset</span>
+        </button>
+      </div>
+      <svg class="plot" tabindex="0" role="group" aria-label="Mean edit quality by LLM, reasoning effort and video model. Drag or use arrow keys to rotate. Press Home to reset. Scores follow in a table."></svg>
+      <div class="sr"><table aria-label="Mean edit quality (0–100)">
+        <thead>
+          <tr><th>LLM</th><th colspan="3">Qwen4-35B-A3B</th><th colspan="3">GLM-5.4</th><th colspan="2">Kimi K3.1 Pro</th><th colspan="2">GPT-6.3 Astra</th></tr>
+          <tr><th>Reasoning</th><th>low</th><th>high</th><th>xhigh</th><th>low</th><th>high</th><th>max</th><th>low</th><th>high</th><th>medium</th><th>xhigh</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">MiniMax H3 (VDN)</th><td>47.50</td><td>64.17</td><td>64.17</td><td>67.50</td><td>67.50</td><td>74.17</td><td>58.33</td><td>69.17</td><td>78.33</td><td>83.33</td></tr>
+          <tr><th scope="row">Wan2.1 14B</th><td>31.67</td><td>26.67</td><td>31.67</td><td>40.83</td><td>33.33</td><td>34.17</td><td>36.67</td><td>48.33</td><td>71.67</td><td>83.33</td></tr>
+          <tr><th scope="row">Wan2.2 A14B</th><td>43.33</td><td>31.67</td><td>32.50</td><td>39.17</td><td>44.17</td><td>40.00</td><td>43.33</td><td>48.33</td><td>70.00</td><td>83.33</td></tr>
+        </tbody>
+      </table></div>
+      <figcaption class="figure-note"><a href="#model-results">Fig. 1b</a> We show three of the four video models from the DAVIS pilot, selected after scoring. Blind scoring: instruction following (40%), preservation outside the edit (20%), visual quality (20%) and temporal consistency (20%); no video or zero for instruction following means zero overall.</figcaption>
+    </figure>
+
+    <h3 id="latents">Where pixels change, latents change too</h3>
+    <p>The video model never sees pixels. A VAE first turns the video into a grid of <b>latent cells</b>, one for each patch of <span class="nw">16 × 16</span> pixels over four frames. Editing cells is only precise if each one stays tied to its patch, and it does: when a patch changes, its cell changes with it, and the more the patch changes, the more the cell does.<sup><a href="#ref-2">[2]</a></sup></p>
+    <p>We can therefore find a part of the video in its pixels and edit it in its latent. Here is a ball rolling through the grass, and its trail lands in the same place in both:</p>
+
+    <figure id="latent-pixel">
+      <figcaption class="figure-note"><a href="#latent-pixel">Fig. 2</a> <b>Pixels and latents.</b> Pick a patch and see it in all four panels. The lower two show how much it changed from the four frames before.</figcaption>
+      <latent-pixel></latent-pixel>
+      <p class="provenance">Change is the mean absolute difference, after LIPAR,<sup><a href="#ref-2">[2]</a></sup> Section 3; latents are normalized per channel and colored by their first three principal components. VDN-H3 uses the MiniMax-H3 VAE, MAGI-2 the Wan2.2 VAE. Clips: <a href="https://davischallenge.org/davis2017/code.html" target="_blank" rel="noopener">DAVIS 2017</a>, <a class="nw" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>, resized.</p>
+    </figure>
+
+    <h3 id="control">Only the region changes</h3>
+    <p>During denoising, attention connects every part of a video, so a change in one place can spread through the whole shot. We therefore give every edit a <b>region</b>, and put a <b>hold</b> on everything outside it.</p>
+    <p>The region starts from words. Grounding DINO<sup><a href="#ref-3">[3]</a></sup> finds the subject, SAM 3.1<sup><a href="#ref-4">[4]</a></sup> follows it from frame to frame, and the latent cells it covers form a mask. The edit may change only these cells. After every denoising step, the hold sets all others back to the source.</p>
+    <p>The model still sees what surrounds the region, so what it draws inside fits the scene. On filmed video, the finished edit is laid over the original frames, so the VAE does not touch the rest either.</p>
+
+    <p id="walkthroughs">Here is one edit from start to finish, <b>move her left</b>:</p>
+
+    <figure class="flow" id="flow">
+      <figcaption class="figure-note"><a href="#flow">Fig. 3</a> <b>Move.</b> What fills the space she leaves? Jump to <a href="#flow" data-step="match">Match</a> and <a href="#flow" data-step="fill">Fill</a> to see where the street comes from.</figcaption>
+      <img class="still" src="assets/method/rain/take.jpg" loading="lazy" alt="A woman under an umbrella in the middle of a rainy street">
+      <ol>
+        <li data-view="locate" data-tab="Locate">
+          <h4>Find both objects</h4>
+          <p>Ask Grounding DINO for both boxes. Moving only the woman would leave her umbrella behind.</p>
+          <code>make_mask<br>query="woman. umbrella."<br>all=true</code>
+        </li>
+        <li data-view="cutout" data-tab="Mask">
+          <h4>Cut along the edges</h4>
+          <p>Combine both SAM masks. The cutout excludes the street under the umbrella, even inside the box.</p>
+          <code>make_mask<br>detector → SAM<br>combine both masks</code>
+        </li>
+        <li data-view="pool" data-tab="Cells">
+          <h4>Turn pixels into cells</h4>
+          <p>Keep 16 × 16 tiles with at least 20% coverage. A one-cell border catches the umbrella’s rim.</p>
+          <code>make_mask<br>grid="latent"<br>min_share=0.2 · dilate=1</code>
+        </li>
+        <li data-view="attention" data-tab="State">
+          <h4>Choose the starting state</h4>
+          <p>Attention on “young woman” settles near the center at step 2. Resume there. The mask picks which cells move.</p>
+          <code>read_attention<br>phrase="young woman"<br>branch · start=2</code>
+        </li>
+        <li data-view="move" data-tab="Move">
+          <h4>Carry the noise with her</h4>
+          <p>Shift all 24 channels 16 columns left. Follow −1.53 from column 28 to 12. The dark gap is now empty.</p>
+          <code>branch · state_ops<br>type="move"<br>dx=−0.2667 · dy=0</code>
+        </li>
+        <li data-view="match" data-tab="Match">
+          <h4>Find a background donor</h4>
+          <p>Other frames reveal only 4.2% of the gap. kNN matches the visible 3 × 3 and 7 × 7 neighborhoods to nearby street texture.</p>
+          <code>fill="auto" → kNN<br>nearest context · k=1<br>row_weight=0.5</code>
+        </li>
+        <li data-view="fill" data-tab="Fill">
+          <h4>Fill from the edge inward</h4>
+          <p>Copy matching street cells into the outer ring. Each filled ring guides the next. Donors always come from the original street.</p>
+          <code>knn_fill · 7 rings<br>515 cells under the subject<br>424 exposed after the move</code>
+        </li>
+        <li data-view="region" data-tab="Region">
+          <h4>Bound the redraw</h4>
+          <p>The bright area covers both positions. At each step, copy the dark area from the original. This keeps the rest of the street in place.</p>
+          <code>branch · mask<br>union=[old, shifted]<br>temporal=1 · feather=1</code>
+        </li>
+        <li data-view="denoise" data-tab="Denoise">
+          <h4>Watch the street return</h4>
+          <p>Watch the parked car emerge where she stood. The storefront on the right stays put.</p>
+          <code>preview_steps<br>steps=[2, 3, 4, 5, 6, 7]<br>6 passes instead of 8</code>
+        </li>
+        <li data-view="check" data-tab="Check">
+          <h4>Check the rest of the shot</h4>
+          <p>Watch the signs on the right. Red marks changes. When the editor restores the background at each step, the red nearly disappears.</p>
+          <code>compare · mask="auto"<br>detect · median x<br>0.494 → 0.228</code>
+        </li>
+        <li data-view="video" data-tab="Result" data-src="assets/walkthrough/move.mp4">
+          <h4>Follow the umbrella</h4>
+          <p>The woman and her umbrella move left together. Look for the parked car where she used to stand.</p>
+        </li>
+      </ol>
+      <p class="provenance">Steps 1–10 use frame 59. The kNN animation uses a three-color projection; the editor matches all 24 channels.</p>
+    </figure>
+
+    <h3>The change decides the method</h3>
+    <p>The region says where to edit, but not how. No single method fits every edit: a person who moves should stay the same person, a coat that changes color should keep its shape, and a new object needs a shape of its own. We therefore use <b>three methods</b>, chosen by what the edit changes:</p>
+
+    <div class="ways" role="list">
+      <div role="listitem">
+        <span>01</span>
+        <h4>Where it is</h4>
+        <p class="in">Remove, Mirror, Move, Count, Duplicate</p>
+        <p>Its cells are moved, copied or refilled, signal and noise together, so a subject that moves stays the same.</p>
+      </div>
+      <div role="listitem">
+        <span>02</span>
+        <h4>How it looks</h4>
+        <p class="in">Look, Effect</p>
+        <p>Two predictions from the same noise, one per prompt.<sup><a href="#ref-5">[5]</a></sup> What they share cancels, so the shape stays.</p>
+      </div>
+      <div role="listitem">
+        <span>03</span>
+        <h4>What it is</h4>
+        <p class="in">Replace, Replace shape</p>
+        <p>Its place is drawn again from noise, with the new words steered in. A new shape gets room around the old one.</p>
+      </div>
+    </div>
+
+    <p>Here is the third at work, as a T. rex becomes a wind-up toy:</p>
+
+    <figure class="flow" id="toy-flow">
+      <figcaption class="figure-note"><a href="#toy-flow">Fig. 4</a> <b>Replace.</b> Compare the dinosaur’s <a href="#toy-flow" data-step="cutout">mask</a> with the larger <a href="#toy-flow" data-step="room">redraw region</a>. The toy needs room for a different shape.</figcaption>
+      <img class="still" src="assets/method/case/toy_orig.jpg" loading="lazy" alt="A T. rex running toward the camera beside a car">
+      <ol>
+        <li data-view="track" data-tab="Locate">
+          <h4>Start a track at each cut</h4>
+          <p>Grounding DINO finds the dinosaur. SAM 3.1 tracks it until the next cut. Protect the car on the right.</p>
+          <code>make_mask<br>query="dinosaur"<br>track=true · protect=["car"]</code>
+        </li>
+        <li data-view="cutout" data-tab="Mask">
+          <h4>Separate legs from road</h4>
+          <p>Check the gap between the legs. The mask keeps the dinosaur’s pose but leaves the road out.</p>
+          <code>make_mask · SAM 3.1<br>within=[15.583, 17.25]<br>frame=399</code>
+        </li>
+        <li data-view="cells" data-tab="Cells">
+          <h4>Map the moving outline</h4>
+          <p>Pool the masks for one latent frame. A 2% threshold keeps thin details. Exclude cells dominated by the car.</p>
+          <code>make_mask · grid="latent"<br>min_share=0.02 · dilate=0<br>1,344 × 768 → 84 × 48</code>
+        </li>
+        <li data-view="room" data-tab="Region">
+          <h4>Give the toy room</h4>
+          <p>Pad the box by 32 pixels. Include boxes from neighboring frames to catch the tip of the moving tail.</p>
+          <code>replace · room<br>bbox=true · dilate=1<br>temporal=1</code>
+        </li>
+        <li data-view="guide" data-tab="Guide">
+          <h4>Keep the pose, lose the scales</h4>
+          <p>Paint the silhouette lime green to guide the pose. Add noise across the larger box to redraw the head and limbs.</p>
+          <code>branch · replace<br>rgb=[0.45, 0.85, 0.15]<br>renoise · seed="take"</code>
+        </li>
+        <li data-view="redraw" data-tab="Redraw">
+          <h4>Steer the new shape</h4>
+          <p>Boost “wind-up toy dinosaur” inside the box. Watch the eyes round out and the scales turn to glossy plastic.</p>
+          <code>preview_steps<br>steps=[1, 2, 3, 4, 5]<br>region_bias · inside=+3</code>
+        </li>
+        <li data-view="result" data-tab="Check">
+          <h4>Inspect the same frame</h4>
+          <p>Watch the feet change shape and the road appear between them. The car’s front wheel stays in place.</p>
+          <code>frames<br>video=toy · ref=source<br>indices=[399]</code>
+        </li>
+        <li data-view="video" data-tab="Result" data-src="assets/shots/toy.mp4">
+          <h4>Watch the chase</h4>
+          <p>Follow the toy’s feet as it runs alongside the car. Compare each stride with the T. rex in the original.</p>
+        </li>
+      </ol>
+      <p class="provenance">Steps 1–7 use frame 399. The video shows the same chase in motion.</p>
+    </figure>
+
+    <p>On filmed video, we also <b>reuse before we redraw</b>, since much of the result is often already in the footage. A new color tints the source’s own pixels, a new look is drawn over them from a late step, and other frames give the background behind a removed object. The model draws only the rest.</p>
+
+    <p>One method we use for <a href="#films">Any video editing</a> is a <b>layer chain</b>. Each draft guides the next. We then lay just the parts we want over the original footage.</p>
+
+    <figure class="flow" id="box-flow">
+      <figcaption class="figure-note"><a href="#box-flow">Fig. 5</a> <b>Layer control (external video).</b> Turn the man coming down the stairs into a white and silver robot. Paint the <a href="#box-flow" data-step="visor">visor</a>, then <a href="#box-flow" data-step="stack">stack the layers</a> to keep the original box in his hands.</figcaption>
+      <img class="still" src="assets/walkthrough/box/final.jpg" loading="lazy" alt="A white and silver humanoid robot with a dark visor carrying a cardboard box down the stairs">
+      <ol>
+        <li data-view="layers" data-tab="Layers">
+          <h4>Trace the grip</h4>
+          <p>Track the man and the box separately. Follow his fingers around the corner so they can change without repainting the box.</p>
+          <code>draft_tint<br>query="man"<br>protect=["cardboard box"]</code>
+        </li>
+        <li data-view="tint" data-tab="Tint">
+          <h4>Sketch a silver body</h4>
+          <p>Paint the man silver, keeping the shadows on his shirt and arms as a guide to his pose.</p>
+          <code>draft_tint<br>rgb=[0.84, 0.85, 0.87]<br>flatten=0.5<br>import_video · seed=1</code>
+        </li>
+        <li data-view="visor" data-tab="Visor">
+          <h4>Paint on the first draft</h4>
+          <p>Use the silver draft as the next input. Darken just the face to show where the glass visor belongs.</p>
+          <code>draft_tint · query="face"<br>rgb=[0.05, 0.06, 0.08]<br>flatten=0.85<br>import_video · seed=1</code>
+        </li>
+        <li data-view="guard" data-tab="Guard">
+          <h4>Leave room for the fingers</h4>
+          <p>Blue marks cells with at least 30% cardboard coverage. Expand the body region by one cell, then exclude the blue cells.</p>
+          <code>draft_tint · guard="tight"<br>repair · mask<br>dilate=1 · protect=box_guard</code>
+        </li>
+        <li data-view="repair" data-tab="Repair">
+          <h4>Draw the robot</h4>
+          <p>Steer “humanoid robot” toward the body and “dark glass visor” toward the face. Compare the draft with the result after four passes.</p>
+          <code>repair · start=4<br>region_bias · inside=+2<br>outside=0 · 4 NFE</code>
+        </li>
+        <li data-view="stack" data-tab="Stack">
+          <h4>Put the box back in front</h4>
+          <p>Combine the outlines of the man and the robot. Take the repair there, except where the original box covers it.</p>
+          <code>composite<br>take=["man"] · take_edit=["robot"]<br>keep=["cardboard box"]</code>
+        </li>
+        <li data-view="compare" data-tab="Check">
+          <h4>Check the grip</h4>
+          <p>Drag across the frame. Watch the fingers turn white while the tape and red label stay in place.</p>
+          <code>composite · 141 frames<br>edit_share=0.1425</code>
+        </li>
+        <li data-view="video" data-tab="Result" data-src="assets/walkthrough/box/comparison.mp4">
+          <h4>Follow the box downstairs</h4>
+          <p>The man becomes a robot. The box he carries, down to the tape along its edge, comes from the original footage.</p>
+        </li>
+      </ol>
+      <p class="provenance">Steps 1–7 use frame 104. The stack illustrates layer order. The final selection covers 14.25% of pixels across 141 frames.</p>
+    </figure>
+
+    <h3>An LLM plans, the operators edit</h3>
+    <p>These methods are packed into <a href="#operators">operators</a>, and the LLM works with those. It reads the request, picks the operators, and compares each result with the source. When an edit fails, it redoes that edit and keeps the others. Any LLM that can call tools will do.</p>
+
+    <h3 id="shots">Plan once, edit the whole shot</h3>
+    <p>Much of the time goes to the LLM’s thinking, and each call needs the result of the one before. We therefore <b>plan once</b>, for the whole shot. The steps that worked are kept as an <b>agent trace</b>, which can be replayed with no LLM in the loop.</p>
+    <p>What the edit needs from the source is computed once, too. Tracking follows the subject through every frame and fills the <b>mask cache</b>; the <b>trajectory cache</b> holds the source’s state at every step. Each denoising step reads both: the model redraws inside the mask, and the source is reused outside.</p>
+    <p>The shot itself stays in one piece. VDN-H3 refines frames together, so we split only at camera cuts. Here is a cup becoming a <a href="#op-replace">glass</a> of iced coffee, consistent as it changes hands:</p>
+
+    <figure class="sbatch" id="streambatch">
+      <div class="sb" role="img" aria-label="Swap the red cup for a glass of iced coffee. One agent plan locates the cup and saves masks for the cup and touching fingers. The whole shot starts at cached state x1. Each of seven denoising steps blends the redrawn region with the corresponding source state outside the mask, then the VAE decodes the result.">
+        <svg class="sb-wires" viewBox="0 0 1280 712" aria-hidden="true">
+          <defs>
+            <marker id="sb-tip" orient="auto" markerWidth="5" markerHeight="5" refX="4" refY="2.5"><path d="M0 0 4 2.5 0 5Z" fill="#6e6e73"/></marker>
+            <marker id="sb-blue-tip" orient="auto" markerWidth="5" markerHeight="5" refX="4" refY="2.5"><path d="M0 0 4 2.5 0 5Z" fill="#204e8c"/></marker>
+            <g id="sb-row" stroke="#6e6e73" stroke-width="2">
+              <path d="M188 0H233" marker-end="url(#sb-tip)"/><path d="M360 0H402" marker-end="url(#sb-tip)"/>
+              <path d="M508 0H525" stroke="#204e8c"/><path d="M1051 0H1092" marker-end="url(#sb-tip)"/>
+            </g>
+          </defs>
+          <path fill="#4a4a4f" opacity=".16" d="M456 138C456 186 255 194 255 250H337C337 194 533 186 533 138ZM618 138C618 186 419 194 419 250H495C495 194 690 186 690 138Z"/>
+          <path fill="#b4c8e1" opacity=".5" d="M775 138C775 186 716 194 716 250H810C810 194 865 186 865 138Z"/>
+          <path stroke="#7f9fc9" stroke-dasharray="5 5" stroke-width="1.6" d="M102 163V274M1178 163V274"/>
+          <rect x="214" y="250" width="852" height="406" rx="18" stroke="#204e8c" stroke-width="3.8"/>
+          <g stroke="#6e6e73" stroke-width="2.2" marker-end="url(#sb-tip)"><path d="M188 116H236"/><path d="M1044 116H1092"/></g>
+          <use href="#sb-row" y="320.5"/><use href="#sb-row" y="404.5"/><use href="#sb-row" y="488.5"/><use href="#sb-row" y="572.5"/>
+          <path stroke="#204e8c" stroke-width="1.8" d="M525 320V573"/>
+          <path stroke="#204e8c" stroke-width="2" d="M525 446.5H575" marker-end="url(#sb-blue-tip)"/>
+          <path stroke="#4a4a4f" stroke-width="1.8" d="M1051 320V573M1036 446.5H1051"/>
+        </svg>
+        <div class="sb-pos sb-ask" style="--x:18;--y:18;--w:416">“Swap the cup for a glass of iced coffee.”</div>
+        <div class="sb-pos sb-title" style="--x:426;--y:17;--w:428">Plan once</div>
+        <div class="sb-pos sb-reel sb-single" style="--x:19;--y:72.5;--w:166"><span><img src="assets/stream-batch/in-1.jpg" loading="lazy" alt=""><b>1</b></span></div>
+        <div class="sb-pos sb-reel sb-single" style="--x:1095;--y:72.5;--w:166"><span><img src="assets/stream-batch/out-1.jpg" loading="lazy" alt=""><b>1</b></span></div>
+        <div class="sb-pos sb-loop" style="--x:214;--y:65;--w:852">
+          <b>LLM</b><b class="observe" style="--button:64">look</b><b>LLM</b><b class="tool" style="--button:83">Locate</b><b>LLM</b>
+          <b class="tool" style="--button:78">Mask</b><b>LLM</b><b class="redraw" style="--button:96">Redraw</b><b>LLM</b><b class="observe" style="--button:93">check ✓</b>
+        </div>
+        <div class="sb-pos sb-trace" style="--x:865;--y:192;--w:180">Agent trace</div>
+        <div class="sb-tags">
+          <b class="tool" style="--x:296;--w:89">Locate</b><b class="tool" style="--x:457;--w:84">Mask</b><b class="redraw" style="--x:763;--w:102">Redraw</b>
+        </div>
+        <div class="sb-pos sb-reel" style="--x:19;--y:276.5;--w:166">
+          <span><img src="assets/stream-batch/in-2.jpg" loading="lazy" alt=""><b>2</b></span>
+          <span><img src="assets/stream-batch/in-3.jpg" loading="lazy" alt=""><b>3</b></span>
+          <span><img src="assets/stream-batch/in-4.jpg" loading="lazy" alt=""><b>4</b></span>
+          <span><img src="assets/stream-batch/in-5.jpg" loading="lazy" alt=""><b>5</b></span>
+        </div>
+        <div class="sb-pos sb-column sb-track" style="--x:238;--y:278.5;--w:116">
+          <span style="--inset:21.5%"><img src="assets/stream-batch/select-2.jpg" loading="lazy" alt=""></span>
+          <span style="--inset:19.2%"><img src="assets/stream-batch/select-3.jpg" loading="lazy" alt=""></span>
+          <span style="--inset:18.9%"><img src="assets/stream-batch/select-4.jpg" loading="lazy" alt=""></span>
+          <span style="--inset:19.0%"><img src="assets/stream-batch/select-5.jpg" loading="lazy" alt=""></span>
+          <b>Tracking</b>
+        </div>
+        <span class="sb-pos sb-write" style="--x:356;--y:293;--w:50">write</span>
+        <div class="sb-pos sb-column sb-masks" style="--x:407;--y:278.5;--w:100">
+          <svg viewBox="14.25 16.7 20.5 16.6" aria-hidden="true"><path d="M19 23H21V21H22V20H29V21H30V29H28V30H22V28H21V27H20V26H19Z"/><path d="M21 21H22V20H29V21H30V27H29V29H24V26H23V25H22V24H21Z"/></svg>
+          <svg viewBox="20.25 19.2 20.5 16.6" aria-hidden="true"><path d="M26 23H32V24H35V29H34V31H32V32H26Z"/><path d="M26 23H32V24H33V27H32V32H26Z"/></svg>
+          <svg viewBox="23.25 13.2 20.5 16.6" aria-hidden="true"><path d="M28 20H29V17H30V15H36V16H37V18H38V19H39V21H38V27H37V28H29V26H28Z"/><path d="M28 20H29V17H30V15H36V16H37V19H36V25H35V28H29V23H28Z"/></svg>
+          <svg viewBox="27.25 11.7 20.5 16.6" aria-hidden="true"><path d="M33 15H40V18H42V25H36V24H34V23H33Z"/><path d="M33 15H40V24H34V21H33Z"/></svg>
+          <b>Mask cache</b>
+        </div>
+        <span class="sb-pos sb-read" style="--x:525;--y:417;--w:49">read</span>
+        <div class="sb-pos sb-chart" style="--x:541;--y:276;--w:509">
+          <svg class="sb-wires" viewBox="0 0 509 370" aria-hidden="true">
+            <defs>
+              <g id="sb-join" stroke="#204e8c">
+                <path d="M0 101V161" stroke-width="1.7" marker-end="url(#sb-blue-tip)"/>
+                <circle cy="170.5" r="7" fill="white" stroke-width="1.4"/><path d="M-4 170.5H4M0 166.5V174.5" stroke-width="1.8"/>
+              </g>
+            </defs>
+            <path d="M197 26H266" stroke="#6e6e73" stroke-width="1.8" marker-end="url(#sb-tip)"/>
+            <path d="M418 181V239" stroke="#6e6e73" stroke-width="1.4" stroke-dasharray="5 5"/>
+            <g stroke="#204e8c" stroke-width="1.8" marker-end="url(#sb-blue-tip)"><path d="M40 101V161"/><path d="M40 170.5H436"/></g>
+            <circle cx="40" cy="170.5" r="4.3" fill="#204e8c"/>
+            <use href="#sb-join" x="94"/><use href="#sb-join" x="148"/><use href="#sb-join" x="202"/><use href="#sb-join" x="256"/>
+            <use href="#sb-join" x="310"/><use href="#sb-join" x="364"/><use href="#sb-join" x="418"/>
+          </svg>
+          <span class="sb-pos" style="--x:0;--y:10;--w:185">Source generation</span>
+          <span class="sb-pos sb-write" style="--x:197;--y:3;--w:59">write</span>
+          <span class="sb-pos" style="--x:270;--y:10;--w:181">Trajectory cache</span>
+          <div class="sb-cache"><b>x₁</b><b>x₂</b><b>x₃</b><b>x₄</b><b>x₅</b><b>x₆</b><b>x₇</b><b>x₈</b></div>
+          <span class="sb-pos sb-read" style="--x:17;--y:114;--w:46">start</span>
+          <span class="sb-pos sb-read" style="--x:192;--y:114;--w:128">read by step</span>
+          <div class="sb-pos sb-steps" style="--x:50;--y:145.5;--w:358"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b></div>
+          <span class="sb-pos sb-vae" style="--x:439;--y:145.5;--w:56">VAE</span>
+          <span class="sb-pos" style="--x:121;--y:204;--w:216">Denoising steps</span>
+          <span class="sb-pos" style="--x:431;--y:204;--w:72">Decode</span>
+          <div class="sb-blend">
+            <span><img src="assets/stream-batch/inside.jpg" loading="lazy" alt="">Redraw inside</span><i>+</i>
+            <span><img src="assets/stream-batch/outside.jpg" loading="lazy" alt="">Reuse outside</span><i>=</i>
+            <span><img src="assets/stream-batch/blend.jpg" loading="lazy" alt="">Blend</span>
+          </div>
+        </div>
+        <div class="sb-pos sb-reel" style="--x:1095;--y:276.5;--w:166">
+          <span><img src="assets/stream-batch/out-2.jpg" loading="lazy" alt=""><b>2</b></span>
+          <span><img src="assets/stream-batch/out-3.jpg" loading="lazy" alt=""><b>3</b></span>
+          <span><img src="assets/stream-batch/out-4.jpg" loading="lazy" alt=""><b>4</b></span>
+          <span><img src="assets/stream-batch/out-5.jpg" loading="lazy" alt=""><b>5</b></span>
+        </div>
+        <div class="sb-pos sb-end" style="--x:255;--y:669;--w:770">Edit the whole shot</div>
+      </div>
+      <figcaption class="figure-note"><a href="#streambatch">Fig. 6</a> Five frames, one shot. The mask follows the cup. Follow the <b class="source">blue arrows</b> to see how each step brings back the hand and counter from the original.</figcaption>
+    </figure>
+
+    <p class="note">Next comes a stream batch: one trace replayed on many clips at once, their denoising staggered by one step, as in StreamDiffusion<sup><a href="#ref-6">[6]</a></sup> and StreamDiffusionV2<sup><a href="#ref-7">[7]</a></sup>.</p>
+
+    <h3>References</h3>
+    <ol class="refs">
+      <li id="ref-1"><a href="https://openvdn.github.io" target="_blank" rel="noopener">VideoDeltaNet on MiniMax H3</a>. Xi et al., 2026.</li>
+      <li id="ref-2"><a href="https://arxiv.org/abs/2603.05811" target="_blank" rel="noopener">LIPAR: Codec-Inspired Temporal Compression for Efficient Video Generation</a>. Menn et al., 2026.</li>
+      <li id="ref-3"><a href="https://arxiv.org/abs/2303.05499" target="_blank" rel="noopener">Grounding DINO: Marrying DINO with Grounded Pre-Training for Open-Set Object Detection</a>. Liu et al., 2023.</li>
+      <li id="ref-4"><a href="https://arxiv.org/abs/2511.16719" target="_blank" rel="noopener">SAM 3: Segment Anything with Concepts</a>. Carion et al., 2025.</li>
+      <li id="ref-5"><a href="https://arxiv.org/abs/2412.08629" target="_blank" rel="noopener">FlowEdit: Inversion-Free Text-Based Editing Using Pre-Trained Flow Models</a>. Kulikov et al., 2024.</li>
+      <li id="ref-6"><a href="https://arxiv.org/abs/2312.12491" target="_blank" rel="noopener">StreamDiffusion: A Pipeline-level Solution for Real-time Interactive Generation</a>. Kodaira et al., 2023.</li>
+      <li id="ref-7"><a href="https://arxiv.org/abs/2511.07399" target="_blank" rel="noopener">StreamDiffusionV2: A Streaming System for Dynamic and Interactive Video Generation</a>. Feng et al., 2025.</li>
+    </ol>
+  </div>
+</section>
+
+<script src="assets/shots/gallery.js"></script>
+<script>
+// Shared by Operators, Assets and the result videos in the walkthroughs.
+function setupDivider(card, name) {
+  const media = card.querySelector('.cmp-media');
+  const side = document.createElement('input');
+  Object.assign(side, {type:'range', className:'sr', min:0, max:100, value:50});
+  side.setAttribute('aria-label', name + ': before / after');
+  const handle = document.createElement('div');
+  handle.className = 'handle';
+  handle.innerHTML = '<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></b>';
+  function slide() {
+    media.style.setProperty('--pos', side.value + '%');
+    side.setAttribute('aria-valuetext', `${side.value}% original, ${100 - side.value}% edited`);
+  }
+  function move(e) {
+    const r = media.getBoundingClientRect();
+    side.value = 100 * (e.clientX - r.left) / r.width;
+    slide();
+  }
+  side.addEventListener('input', slide);
+  media.addEventListener('pointerdown', e => {
+    if (card.dataset.mode !== 'slide' || !e.isPrimary || e.button !== 0) return;
+    media.setPointerCapture(e.pointerId);
+    move(e);
+  });
+  media.addEventListener('pointermove', e => {
+    if (e.isPrimary && media.hasPointerCapture(e.pointerId)) move(e);
+  });
+  media.append(handle, side);
+  slide();
+  return side;
+}
+
+// Operators and Assets use the same comparison player. A change map can be a single
+// panel or the right half of a wider file. data-shot repeats a range of a longer video.
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const near = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.load()), {rootMargin: '600px 0px'});
+  const seen = new IntersectionObserver(es => es.forEach(e => e.target.show(e.isIntersecting)), {threshold: .15});
+
+  document.querySelectorAll('.ex.cmp').forEach(card => {
+    const media = card.querySelector('.cmp-media'), [a, b] = media.querySelectorAll('video');
+    const name = card.getAttribute('aria-label') || card.querySelector('h3').textContent;
+    const [from, to] = (card.dataset.shot || '0').split(',').map(Number);
+    let map, on = false, playing = !reduced.matches, held = false, frame;
+    const pair = () => [a, card.dataset.mode === 'map' ? map : b];
+    const length = () => (to || a.duration || 1) - from;
+
+    // Both start together, once both can.
+    const run = () => {
+      const now = pair(), go = on && !document.hidden && playing && !held && now.every(v => v.readyState > 2);
+      [a, b, map].forEach(v => v && (go && now.includes(v) ? v.play().catch(() => {}) : v.pause()));
+      cancelAnimationFrame(frame);
+      if (go) frame = requestAnimationFrame(tick);
+    };
+    const tick = () => {
+      frame = requestAnimationFrame(tick);
+      const v = pair()[1], t = a.currentTime;
+      if (to && (t < from - .05 || t >= to)) { a.currentTime = v.currentTime = from; return; }
+      let off = v.currentTime - t;
+      off -= Math.round(off / length()) * length(); // one may loop a frame before the other
+      if (Math.abs(off) > .08 && !a.seeking && !v.seeking) v.currentTime = t;
+      mark((t - from) / length());
+    };
+    const mark = p => { time.value = p * 100; time.style.setProperty('--p', p * 100 + '%'); };
+    const add = v => {
+      v.defaultPlaybackRate = v.playbackRate = +card.dataset.rate || 1;
+      v.addEventListener('canplay', run);
+    };
+    [a, b].forEach(add);
+
+    // Views
+    const views = [['split', 'Side by side'], ['map', 'What changed'], ['slide', 'Before / after']].filter(([m]) => m !== 'map' || card.dataset.map);
+    const seg = make('div', {className: 'seg'}, ...views.map(([m, text]) => make('button', {type: 'button', textContent: text, onclick: () => view(m)})));
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-label', name + ': view');
+    const view = m => {
+      if (m === 'map' && !map) {
+        map = make('video', {className: 'map', muted: true, loop: true, playsInline: true, src: card.dataset.map});
+        map.setAttribute('aria-label', 'What changed, in red');
+        add(map);
+        b.after(map);
+      }
+      card.dataset.mode = m;
+      const tag = b.closest('.pane').querySelector('.tag');
+      tag.className = m === 'map' ? 'tag red' : 'tag';
+      tag.textContent = m === 'map' ? 'Changed' : 'Edited';
+      [...seg.children].forEach((e, k) => e.setAttribute('aria-pressed', views[k][0] === m));
+      side.disabled = m !== 'slide';
+      if (!on) return;
+      card.load();
+      pair()[1].currentTime = a.currentTime;
+      run();
+    };
+
+    // One button and one scrubber
+    const press = make('button', {type: 'button', className: 'pp', onclick: () => {
+      playing = !playing;
+      label();
+      run();
+      if (!playing) pair()[1].currentTime = a.currentTime;
+    }});
+    press.innerHTML = '<svg class="stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12H4zm5 0h3v12H9z"/></svg><svg class="go" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>';
+    const label = () => { card.classList.toggle('paused', !playing); press.setAttribute('aria-label', (playing ? 'Pause ' : 'Play ') + name); };
+    const time = make('input', {type: 'range', className: 'scrub', min: 0, max: 100, step: .5, value: 0});
+    time.setAttribute('aria-label', name + ': time');
+    time.addEventListener('input', () => {
+      held = true; run();
+      const p = Math.min(time.value / 100, .995);
+      pair().forEach(v => { v.currentTime = from + p * length(); });
+      time.style.setProperty('--p', time.value + '%');
+    });
+    ['change', 'pointerup', 'pointercancel', 'blur'].forEach(t => time.addEventListener(t, () => { if (held) { held = false; run(); } }));
+
+    const side = setupDivider(card, name);
+    card.querySelector('.ex-h').append(seg);
+    card.append(make('div', {className: 'bar'}, press, time));
+    card.load = () => pair().forEach(v => { v.preload = 'auto'; if (!v.readyState && v.networkState !== v.NETWORK_LOADING) v.load(); });
+    card.show = v => { on = v; if (v) card.load(); run(); };
+    document.addEventListener('visibilitychange', run);
+    reduced.addEventListener('change', () => { if (reduced.matches) { playing = false; label(); run(); } });
+    if (card.closest('.gallery')) {
+      setupShotGallery(card, take => {
+        cancelAnimationFrame(frame);
+        if (map) { map.pause(); map.remove(); map = null; }
+        a.src = b.src = take.href;
+        b.poster = take.querySelector('img').src;
+        card.dataset.map = take.href.replace(/\.mp4$/, '-changes.mp4');
+        mark(0);
+        view(card.dataset.mode);
+      });
+    }
+    label();
+    view('split');
+    near.observe(card);
+    seen.observe(card);
+  });
+})();
+
+// The two reels share only a thumbnail sheet, in the order below.
+(() => {
+  const reels = {
+    scenes: [
+      [0, 'Star Wars', 'Vader becomes young Anakin.'],
+      [8, 'Interstellar', 'Murph peeks out from the blanket.'],
+      [18, 'Squid Game', 'Ali finds glass marbles.'],
+      [28, 'Oshi no Ko', 'Gorou arrives with roses.'],
+      [36.5, 'Chainsaw Man', 'Reze arrives at the café.'],
+      [46, 'Evangelion', 'Rei stays and welcomes Shinji.'],
+      [55, 'King Kong', 'Kong holds on to the spire.', 'Recreated'],
+      [64, 'A Chinese Odyssey', 'Wukong catches Zixia’s hand.', 'Recreated'],
+      [73.5, 'Titanic', 'Jack wakes up and turns to Rose.'],
+      [87.5, 'The Amazing Spider-Man 2', 'The web catches Gwen above the floor.']
+    ],
+    continuity: [
+      [0, 'Pretty Woman', 'The croissant stays a croissant.'],
+      [10.5, 'Yongzheng Dynasty', 'The attendant wears Qing robes.', 'Episode 20'],
+      [24.5, 'Yongzheng Dynasty', 'The crew’s shadow disappears.', 'Episode 10'],
+      [38.5, 'The Matrix', 'No camera in the reflection.'],
+      [46.5, 'Game of Thrones', 'The coffee cup disappears, then returns.'],
+      [61.5, 'Gladiator', 'The gas cylinder stays hidden.']
+    ]
+  };
+  // Frame numbers in the 30 fps reels, grouped by chapter. The last line
+  // stays visible through clean playback and resets on the next chapter.
+  const details = {
+    scenes: [
+      [[120, 'Anakin lifts a gloved hand to his chest.']],
+      [[396, 'A pocket watch swings.'], [423, 'Murph hides under the blanket.'], [482, 'Cooper smiles.']],
+      [[681, 'Glass marbles spill out.'], [719, 'A second pour fills his palm.'], [760, 'Ali smiles.'], [793, 'Green light reflects on his hand.']],
+      [[982, 'A white coat replaces the hoodie.'], [1025, 'A brass chain hangs on the door.'], [1054, 'The bouquet turns red.']],
+      [[1249, 'Denji holds red roses.'], [1288, 'Reze turns from the door.'], [1328, 'Reze smiles.'], [1353, 'Denji smiles and offers the roses.']],
+      [[1537, 'Rei smiles.'], [1580, 'She opens her arms.'], [1610, 'Shinji runs into her arms.']],
+      [[1837, 'Kong braces as the planes pass.'], [1882, 'He stays on the tower.']],
+      [[2098, 'Their hands meet.'], [2149, 'They fly on together.']],
+      [[2424, 'Jack opens his eyes.'], [2464, 'His lips move.'], [2520, 'Rose smiles.'], [2583, 'They kiss.']],
+      [[2838, 'Gwen swings clear of the floor.'], [2895, 'The clock glows amber.'], [2922, 'Gold light travels along the web.'], [2983, 'Gwen rises and reaches up.']]
+    ],
+    continuity: [
+      [], [], [], [],
+      [[1545, 'The cup disappears.'], [1647, 'Undo brings the cup back.'], [1725, 'A goblet takes its place.']],
+      []
+    ]
+  };
+  const controls = document.getElementById('film-controls');
+  const lastFrame = reels.scenes.length + reels.continuity.length - 1;
+  for (const [key, chapters] of Object.entries(reels)) {
+    const section = document.getElementById(key);
+    section.append(controls.content.cloneNode(true));
+    const video = section.querySelector('video'), strip = section.querySelector('.chapters');
+    const caption = section.querySelector('.film-tools b');
+    caption.id = key + '-action';
+    video.setAttribute('aria-describedby', caption.id);
+    strip.setAttribute('aria-labelledby', key + '-title');
+    const [prev, next] = section.querySelectorAll('.film-tools button');
+    const offset = key === 'scenes' ? 0 : reels.scenes.length;
+    let current = -1;
+
+    const highlight = (i, time) => {
+      const frame = Math.floor(time * 30 + 0.0001);
+      let text = chapters[i][2];
+      for (const [start, line] of details[key][i]) {
+        if (start > frame) break;
+        text = line;
+      }
+      if (caption.textContent !== text) caption.textContent = text;
+      const end = chapters[i+1]?.[0] ?? video.duration;
+      if (end) {
+        const progress = (time - chapters[i][0]) / (end - chapters[i][0]);
+        strip.children[i].style.setProperty('--played', `${(progress * 100).toFixed(1)}%`);
+      }
+      if (i === current) return;
+      strip.children[current]?.removeAttribute('aria-current');
+      strip.children[current]?.style.removeProperty('--played');
+      current = i;
+      const card = strip.children[i];
+      card.setAttribute('aria-current', 'true');
+      section.querySelector('.film-tools span').textContent = `${i + 1} / ${chapters.length}`;
+      // Move only the strip, never the page containing the player.
+      if (card.offsetLeft < strip.scrollLeft + 4 || card.offsetLeft + card.offsetWidth > strip.scrollLeft + strip.clientWidth - 4)
+        strip.scrollLeft = card.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2;
+    };
+    const jump = i => {
+      i = (i + chapters.length) % chapters.length;
+      video.preload = 'auto';
+      video.currentTime = chapters[i][0];
+      highlight(i, chapters[i][0]);
+    };
+    chapters.forEach(([, title, edit, note], i) => {
+      const card = document.createElement('button'), label = document.createElement('b');
+      card.type = 'button';
+      card.className = 'chapter';
+      card.style.setProperty('--frame', 100 * (offset + i) / lastFrame + '%');
+      label.textContent = title;
+      card.append(label, note || '');
+      card.title = [edit, ...details[key][i].map(([, text]) => text)].join(' ');
+      card.setAttribute('aria-label', [title, note, card.title].filter(Boolean).join('. '));
+      card.addEventListener('click', () => jump(i));
+      strip.append(card);
+    });
+    prev.addEventListener('click', () => jump(current - 1));
+    next.addEventListener('click', () => jump(current + 1));
+    const sync = time => {
+      let i = chapters.length - 1;
+      while (i && chapters[i][0] > time) i--;
+      highlight(i, time);
+    };
+    if (video.requestVideoFrameCallback) {
+      const present = (_, frame) => {
+        if (!video.seeking && !video.paused) sync(frame.mediaTime);
+        video.requestVideoFrameCallback(present);
+      };
+      video.requestVideoFrameCallback(present);
+    } else {
+      video.addEventListener('timeupdate', () => sync(video.currentTime));
+    }
+    video.addEventListener('seeked', () => sync(video.currentTime));
+    highlight(0, 0);
+  }
+})();
+
+// Native players pause out of view. A viewer's pause persists across scrolling.
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  document.querySelectorAll('.reel video, .ops video').forEach(v => {
+    let held = false, autoPause = false;
+    v.addEventListener('pause', () => { if (!autoPause) held = true; autoPause = false; });
+    v.addEventListener('play', () => { held = false; });
+    const pause = () => { if (!v.paused) { autoPause = true; v.pause(); } };
+    reduced.addEventListener('change', () => { if (reduced.matches) pause(); });
+    new IntersectionObserver(entries => {
+      if (entries[entries.length - 1].intersectionRatio < .25) pause();
+      else if (!held && !reduced.matches) v.play().catch(() => {});
+    }, {rootMargin: '-48px 0px 0px', threshold: .25}).observe(v);
+  });
+})();
+
+// The overview: its clips play together, muted, while on screen.
+(() => {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const f = document.getElementById('overview'), clips = f.querySelectorAll('video');
+  new IntersectionObserver(es => {
+    const on = es[es.length - 1].isIntersecting;
+    clips.forEach(v => on ? v.play().catch(() => {}) : v.pause());
+  }, {threshold: .15}).observe(f);
+})();
+
+</script>
+<script src="assets/model-results.js"></script>
+<script src="assets/latent-pixel/latent-pixel.js"></script>
+<script src="assets/walkthrough/masks.js"></script>
+<script src="assets/walkthrough/scenes.js"></script>
+<script src="assets/walkthrough/project.js"></script>
+
+</body>
+</html>
