@@ -1348,6 +1348,12 @@ function setupDivider(card, name) {
       if (map) return;
       map = make('video', {className: 'map', muted: true, loop: a.loop, playsInline: true, preload: 'auto', src: card.dataset.map});
       map.setAttribute('aria-label', 'What changed, in red');
+      map.addEventListener('error', e => {
+        if (e.target !== map) return; // the gallery may have moved on
+        map.remove();
+        map = null; // a manual selection can retry
+        if (card.dataset.mode === 'map') view('split');
+      });
       add(map);
       b.after(map);
     };
@@ -1373,7 +1379,8 @@ function setupDivider(card, name) {
         if (!a.ended || a.loop) return;
         a.currentTime = 0;
         mark(0);
-        view(card.dataset.mode === 'split' && !map?.error ? 'map' : 'split');
+        // Keep the edit playing if the change map is still loading.
+        view(card.dataset.mode === 'split' && map?.readyState > 2 ? 'map' : 'split');
       });
       seg.addEventListener('click', e => {
         if (!e.target.matches('button')) return;
