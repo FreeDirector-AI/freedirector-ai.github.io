@@ -27,6 +27,14 @@ const editRuns = {
     rate:1.518300,
     track:[[62,262,102,92,164], [65,266,100,92,164], [68,248,100,92,164],
            [70,230,116,92,164], [72,216,126,92,164], [76,202,138,92,164]]
+  },
+  faucet: {
+    fps:24, frame:50, source:'Brass spout', finding:'Base tinted',
+    // Initial composite, two surface repairs, then the final masked composite.
+    local:[84.203, 157.070, 206.649, 228.711],
+    api:[285.631, 615.333, 867.812, 1131.779],
+    rate:1.4679,
+    track:[[0,154,366,570,110], [50,176,366,570,110], [112,210,366,570,110]]
   }
 };
 
@@ -50,7 +58,7 @@ function setupCostReplay(panel) {
       const amount = i ? run.rate * run.api.length : .001192 * run.local.at(-1);
       const tries = run.api.length === run.local.length
         ? run.api.length : `${run.api.length} of ${run.local.length}`;
-      lane.result = i ? `Missed · ${tries} tries` : `Success · ${run.local.length} edits`;
+      lane.result = i ? `${run.finding || 'Missed'} · ${tries} tries` : `Success · ${run.local.length} edits`;
       lane.spend.textContent = `$${amount.toFixed(2)} ${i ? 'API' : 'H100'}`;
       lane.rounds.replaceChildren(...run.local.map((_, j) => {
         const segment = document.createElement('span');
