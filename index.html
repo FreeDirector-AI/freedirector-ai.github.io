@@ -279,6 +279,27 @@ h4{color:var(--t1);font-weight:600}
 h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:600}
 .ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
 .ops p{margin:10px 0 0;font-size:14px;line-height:1.5}
+.versus{display:grid;align-content:center;gap:12px;aspect-ratio:16/9;padding:10px 14px;
+  border-radius:var(--r);background:var(--s1);font-size:12.5px;line-height:1.5;font-variant-numeric:tabular-nums;text-align:left}
+.versus tbody,.versus tr{display:grid}
+.versus tr{grid-template-columns:84px minmax(0,1fr) 46px;align-items:center;gap:6px}
+.versus th{font-weight:500;color:var(--t2);white-space:nowrap}
+.versus [scope=rowgroup]{grid-column:1/-1;font-weight:600;color:var(--t1);white-space:normal}
+.versus i{display:block;width:calc(100%*var(--v));height:8px;border-radius:2px;background:#40516c}
+.versus td:last-child{font-weight:600;color:var(--t1);white-space:nowrap}
+.versus small{margin-left:4px;font-size:12px;font-weight:400;color:var(--t3)}
+.versus tr:nth-child(2) :is(th,td:last-child){color:var(--a2)}
+.versus tr:nth-child(2) i{background:var(--a)}
+.pitch{display:grid;align-content:center;aspect-ratio:16/9;padding:10px 14px;border-radius:var(--r);background:var(--s1);
+  font-size:16px;font-weight:500;line-height:1.45}
+.pitch b{margin-bottom:6px;font-size:clamp(20px,2.3vw,26px);font-weight:600;line-height:1.2;letter-spacing:-.018em;color:var(--t1)}
+@media (min-width:641px) and (max-width:900px){
+  .versus{gap:6px;padding:8px 10px;font-size:11.5px;line-height:1.3}
+  .versus tr{grid-template-columns:78px minmax(0,1fr) 40px}
+  .versus :is(th,td){padding:0}
+  .versus small{margin-left:2px;font-size:10.5px}
+  .versus small span{display:none}
+}
 /* Each cut has its own player and chapter strip. */
 .film-cut{margin-top:32px;scroll-margin-top:68px}
 .film-cut+.film-cut{margin-top:56px}
@@ -504,6 +525,8 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
 @media (max-width:640px){
   #teaser{padding-top:24px}
   .ops{grid-template-columns:minmax(0,1fr);gap:28px}
+  .pitch{font-size:18px}
+  .pitch b{font-size:30px}
   .film-tools .pp{width:36px;height:36px}
   .film-tools p{flex:1;min-height:3em;line-height:1.5;align-items:center;gap:8px}
   .chapter{flex-basis:42%;min-width:130px}
@@ -599,13 +622,25 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
       </div>
       <div>
         <h3>Efficient</h3>
-        <video src="assets/project/efficient.mp4" poster="assets/project/efficient.jpg" muted loop playsinline controls preload="none" aria-label="Move a balloon and a pedestrian to the left, then reverse a sailboat’s course"></video>
-        <p>The balloon, the pedestrian and the sailboat each took 6 model passes instead of 8.</p>
+        <!-- Means of the four runs in assets/shots/cost.js -->
+        <table class="versus" aria-label="Time and cost per edit">
+          <tbody>
+            <tr><th scope="rowgroup" colspan="3">Time per edit <small>all tries included</small></th></tr>
+            <tr><th scope="row">FreeDirector</th><td><i style="--v:0.386"></i></td><td>9 min</td></tr>
+            <tr><th scope="row">Seedance 2.6</th><td><i style="--v:1.000"></i></td><td>23 min</td></tr>
+          </tbody>
+          <tbody>
+            <tr><th scope="rowgroup" colspan="3">Cost per edit <small>H100 <span>time </span>vs. API fees</small></th></tr>
+            <tr><th scope="row">FreeDirector</th><td><i style="--v:0.079"></i></td><td>$0.62</td></tr>
+            <tr><th scope="row">Seedance 2.6</th><td><i style="--v:1.000"></i></td><td>$7.88</td></tr>
+          </tbody>
+        </table>
+        <p>Less time and money than closed-source Seedance&nbsp;2.6, averaged over <a href="#film-comparison">four edits</a>.</p>
       </div>
       <div>
         <h3>Any video</h3>
-        <video src="assets/project/any.mp4" poster="assets/project/any.jpg" muted loop playsinline controls preload="none" aria-label="A sparrow turns mechanical. In Titanic, Jack opens his eyes and Rose smiles."></video>
-        <p>Give a sparrow clockwork wings. In <i>Titanic</i>, Jack wakes up and Rose smiles.</p>
+        <div class="pitch"><b>Like a director</b>Change the picture.<br>Change the plot.</div>
+        <p>On any video: AI-generated, film or anime.</p>
       </div>
     </div>
   </div>
@@ -1276,6 +1311,9 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
 
     <p class="note">Next comes a stream batch: one trace replayed on many clips at once, their denoising staggered by one step, as in StreamDiffusion<sup><a href="#ref-6">[6]</a></sup> and StreamDiffusionV2<sup><a href="#ref-7">[7]</a></sup>.</p>
 
+    <h3>Concurrent work</h3>
+    <p>Latent Space Programming<sup><a href="#ref-8">[8]</a></sup> also makes latent space a programming interface for generative models: an LLM writes programs that inspect and change a frozen model’s latents while it generates. We arrived at similar ideas independently, from different research perspectives. Ours is editing: the video already exists, and everything outside the edit should stay as it was.</p>
+
     <h3>References</h3>
     <ol class="refs">
       <li id="ref-1"><a href="https://openvdn.github.io" target="_blank" rel="noopener">VideoDeltaNet on MiniMax H3</a>. Xi et al., 2026.</li>
@@ -1285,6 +1323,7 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
       <li id="ref-5"><a href="https://arxiv.org/abs/2412.08629" target="_blank" rel="noopener">FlowEdit: Inversion-Free Text-Based Editing Using Pre-Trained Flow Models</a>. Kulikov et al., 2024.</li>
       <li id="ref-6"><a href="https://arxiv.org/abs/2312.12491" target="_blank" rel="noopener">StreamDiffusion: A Pipeline-level Solution for Real-time Interactive Generation</a>. Kodaira et al., 2023.</li>
       <li id="ref-7"><a href="https://arxiv.org/abs/2511.07399" target="_blank" rel="noopener">StreamDiffusionV2: A Streaming System for Dynamic and Interactive Video Generation</a>. Feng et al., 2025.</li>
+      <li id="ref-8"><a href="https://latent-space-programming.github.io/" target="_blank" rel="noopener">Latent Space Programming</a>. Jaiswal et al., 2026.</li>
     </ol>
   </div>
 </section>
