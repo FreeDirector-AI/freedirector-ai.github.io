@@ -974,26 +974,26 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
       </div>
       <div class="chart" hidden>
         <svg class="scale" width="78" aria-hidden="true"></svg>
-        <div class="plot-scroll" role="region" aria-label="Edit success rate among delivered videos by LLM and reasoning effort">
+        <div class="plot-scroll" role="region" aria-label="Edit success rate by LLM and reasoning effort">
           <svg class="plot" aria-hidden="true"></svg>
         </div>
       </div>
       <div class="scores"><table aria-labelledby="success-title">
-        <thead><tr><th scope="col">LLM</th><th scope="col">Reasoning</th><th scope="col">Successful / delivered</th></tr></thead>
+        <thead><tr><th scope="col">LLM</th><th scope="col">Reasoning</th><th scope="col">Successful edits / requests</th></tr></thead>
         <tbody>
           <tr><th scope="rowgroup" rowspan="0">Qwen4-35B-A3B</th><th scope="row">low</th><td>7/32</td></tr>
           <tr><th scope="row">high</th><td>9/32</td></tr>
-          <tr><th scope="row">xhigh</th><td>8/31</td></tr>
+          <tr><th scope="row">xhigh</th><td>8/32</td></tr>
         </tbody>
         <tbody>
-          <tr><th scope="rowgroup" rowspan="0">DeepSeek V4.1 Flash (1214)</th><th scope="row">low</th><td>6/27</td></tr>
-          <tr><th scope="row">high</th><td>8/30</td></tr>
+          <tr><th scope="rowgroup" rowspan="0">DeepSeek V4.1 Flash (1214)</th><th scope="row">low</th><td>6/32</td></tr>
+          <tr><th scope="row">high</th><td>8/32</td></tr>
           <tr><th scope="row">max</th><td>11/32</td></tr>
         </tbody>
         <tbody>
           <tr><th scope="rowgroup" rowspan="0">GLM-5.4</th><th scope="row">low</th><td>8/32</td></tr>
-          <tr><th scope="row">high</th><td>7/30</td></tr>
-          <tr><th scope="row">max</th><td>8/31</td></tr>
+          <tr><th scope="row">high</th><td>7/32</td></tr>
+          <tr><th scope="row">max</th><td>8/32</td></tr>
         </tbody>
         <tbody>
           <tr><th scope="rowgroup" rowspan="0">Kimi K3.1 Pro</th><th scope="row">low</th><td>7/32</td></tr>
@@ -1005,8 +1005,7 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
         </tbody>
       </table></div>
       <figcaption class="figure-note">
-        <a href="#model-results">Fig. 1b</a> Each setting used VDN-H3 for the same 32 requests across 30 DAVIS videos.
-        Rates cover only the 405 videos delivered from 416 requests.
+        <a href="#model-results">Fig. 1b</a> We measured each setting’s success rate over all 32 requests across 30 DAVIS videos using VDN-H3.
         In a blind review, GPT-6.3 Astra (xhigh) checked whether each edit made the requested change, preserved the rest of the scene and looked natural across frames.
       </figcaption>
     </figure>
