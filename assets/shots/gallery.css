@@ -55,12 +55,11 @@
 .rounds span::before{content:"";display:block;height:100%;transform-origin:left;
   background:var(--ink);transform:scaleX(var(--fill,0))}
 .rounds .unrun{background:none;border:1px dashed var(--b2)}
-.outcome,.tokens{font-size:13px}
+.outcome{font-size:13px}
 .done .outcome{color:#217045;font-weight:600}
 .cost-lane+.done .outcome{color:#ac271e}
 .spend{color:var(--t1);font-weight:600}
-.tokens{margin-top:3px;color:var(--t2)}
-.cost-lane:not(.done) .spend,.cost-race:not(.finished) .tokens{visibility:hidden}
+.cost-lane:not(.done) .spend{visibility:hidden}
 .cost-method{margin-top:12px;color:var(--t2);font-size:13px;line-height:1.45}
 .cost-method summary{cursor:pointer;width:fit-content}
 .cost-method summary:hover{color:var(--a2)}
@@ -100,7 +99,6 @@
   .cost-head{display:grid;gap:1px}
   .clock{font-size:20px}
   .cost-head b,.spend,.outcome{font-size:12px}
-  .tokens{font-size:11px}
   .rounds{gap:2px;margin:4px 0 7px}
   #film-comparison .ex:fullscreen>*{width:100%}
 }

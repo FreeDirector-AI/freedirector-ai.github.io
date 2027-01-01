@@ -518,7 +518,7 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
   .ways .in{grid-column:2;margin-bottom:4px;line-height:1.5}
 }
 </style>
-<link rel="stylesheet" href="assets/shots/gallery.css?v=cost1">
+<link rel="stylesheet" href="assets/shots/gallery.css?v=cost2">
 <link rel="stylesheet" href="assets/walkthrough/project.css?v=outline2">
 </head>
 <body>
@@ -819,7 +819,7 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
 
     <div class="film-cut" id="film-comparison">
       <h3 id="film-comparison-title">Failure cases: time and cost</h3>
-      <p class="sub">These four clips show the final edits side by side. The clocks below replay the time spent on each FreeDirector revision and each Seedance 2.6 attempt.</p>
+      <p class="sub">Compare the final edits side by side. The clocks below replay the time spent on each FreeDirector revision and each Seedance 2.6 attempt.</p>
       <div class="gallery" role="region" aria-labelledby="film-comparison-title" aria-roledescription="carousel">
         <div class="takes" role="group" aria-label="Choose an editing challenge">
           <a href="assets/comparison/yongzheng-10.mp4?v=cost1" aria-current="true" data-track="shadow"
@@ -831,9 +831,6 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
           <a href="assets/comparison/gladiator.mp4?v=cost1" data-track="cylinder"
              title="Hide the gas cylinder inside the overturned chariot." data-note="The cylinder and gauge remain visible. Only five of seven planned attempts ran.">
             <img src="assets/comparison/gladiator.jpg?v=cost1" alt="">Gas cylinder</a>
-          <a href="assets/comparison/faucet.mp4" data-track="faucet"
-             title="Turn only the faucet spout to brass. Keep the base chrome." data-note="Try 2 got the colors right. Try 4 tinted the base again. All four clips were seven frames short.">
-            <img src="assets/comparison/faucet.jpg" alt="">Brass spout</a>
         </div>
         <div class="evidence" data-replay hidden>
           <div class="finding">
@@ -849,14 +846,13 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
               <div class="cost-head"><b></b><span class="clock"></span></div>
               <div class="rounds" aria-hidden="true"></div>
               <div class="cost-head"><span class="outcome"></span><span class="spend"></span></div>
-              <div class="tokens"></div>
             </div>
           </template>
           <div class="cost-race" role="group" aria-label="Time and cost by editor"></div>
           <details class="cost-method">
-            <summary>How we count time, cost and GPT-6.3 Astra tokens</summary>
+            <summary>How we measure time and cost</summary>
             <p>Both clocks show minutes:seconds at the same accelerated pace. An edit on the left is a local revision on one warm H100. A try on the right is a new video generated from the original clip and a prompt. We compare the final videos over their shared duration.</p>
-            <p>Time includes Astra decisions and processing through delivery, excluding setup and breaks. We estimate GPU cost at $0.001192/s and sum the actual video API charges. Astra tokens include all input (including cache hits) and output. These are four selected examples, not a benchmark average.</p>
+            <p>Time includes Astra decisions and processing through delivery, excluding setup and breaks. We count only H100 time at $0.001192/s for FreeDirector and actual video API charges for Seedance. These are three selected examples, not a benchmark average.</p>
           </details>
         </div>
         <svg class="mk" viewBox="0 0 720 540" aria-hidden="true">
@@ -1290,7 +1286,7 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
   </div>
 </section>
 
-<script src="assets/shots/cost.js"></script>
+<script src="assets/shots/cost.js?v=cost2"></script>
 <script src="assets/shots/gallery.js?v=cost1"></script>
 <script>
 // Shared by Operators, Assets and the result videos in the walkthroughs.
