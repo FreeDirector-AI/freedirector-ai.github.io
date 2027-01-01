@@ -1,8 +1,7 @@
 (() => {
   const figure = document.getElementById('model-results');
   const table = figure.querySelector('table');
-  const controls = figure.querySelector('.plot-head');
-  const buttons = controls.querySelectorAll('button');
+  const scrollHint = figure.querySelector('.plot-head span');
   const scale = figure.querySelector('.scale');
   const plot = figure.querySelector('.plot');
   const scroller = plot.parentElement;
@@ -12,14 +11,11 @@
   const groups = [...table.tBodies].map(body => {
     const start = points.length;
     for (const row of body.rows) {
-      const [fraction, quality] = row.querySelectorAll('td');
+      const fraction = row.querySelector('td');
       const [count, total] = fraction.textContent.split('/').map(Number);
       const success = 100 * count / total;
       fraction.append(` (${success.toFixed(1)}%)`);
-      points.push({
-        effort: row.querySelector('[scope=row]').textContent,
-        success, quality: Number(quality.textContent)
-      });
+      points.push({effort: row.querySelector('[scope=row]').textContent, success});
     }
     return {name: body.querySelector('[scope=rowgroup]').textContent, start, end: points.length};
   });
@@ -35,20 +31,14 @@
   const y = score => base - (base - top) * score / 100;
   const ticks = [0, 20, 40, 60, 80, 100];
   for (const svg of [scale, plot]) svg.setAttribute('height', base + 64);
+  ticks.forEach(t => add(scale, 'text', {x: 66, y: y(t) + 4}, `${t}%`));
+  add(scale, 'text', {x: 66, y: base + 21}, 'Reasoning');
+  add(scale, 'text', {x: 66, y: base + 53}, 'LLM');
 
   const minStep = 64;
   const minGroup = minStep * Math.max(...groups.map(g => g.end - g.start));
 
   function draw() {
-    const selected = controls.querySelector('[aria-pressed=true]');
-    const metric = selected.dataset.metric;
-    const percent = metric === 'success';
-    scroller.setAttribute('aria-label', `${selected.textContent} by LLM and reasoning effort`);
-    scale.replaceChildren();
-    ticks.forEach(t => add(scale, 'text', {x: 66, y: y(t) + 4}, percent ? `${t}%` : t));
-    add(scale, 'text', {x: 66, y: base + 21}, 'Reasoning');
-    add(scale, 'text', {x: 66, y: base + 53}, 'LLM');
-
     // Space points evenly when they fit. On narrow screens use whole LLM
     // columns so neither end of the scroll area cuts through a group name.
     const room = scroller.clientWidth;
@@ -60,7 +50,7 @@
     plot.setAttribute('width', width);
     plot.replaceChildren();
     scroller.tabIndex = width > room ? 0 : -1;
-    controls.querySelector('span').hidden = width <= room;
+    scrollHint.hidden = width <= room;
 
     for (const tick of ticks) {
       add(plot, 'line', {x1: 0, x2: width, y1: y(tick), y2: y(tick), stroke: tick ? 'var(--b)' : 'var(--b2)'});
@@ -75,24 +65,16 @@
       add(plot, 'text', {x: (left + right) / 2, y: base + 53, class: 'group'}, name);
     });
     add(plot, 'polyline', {
-      points: points.map((point, i) => `${x[i]},${y(point[metric])}`).join(' '),
+      points: points.map(({success}, i) => `${x[i]},${y(success)}`).join(' '),
       fill: 'none', stroke: 'var(--a)', 'stroke-width': 2, 'stroke-linejoin': 'round'
     });
-    points.forEach((point, i) => {
-      const score = point[metric];
-      add(plot, 'circle', {cx: x[i], cy: y(score), r: 5, fill: 'var(--a)', stroke: 'var(--bg)', 'stroke-width': 1.5});
-      add(plot, 'text', {x: x[i], y: y(score) - 15, class: 'score'}, percent ? `${score.toFixed(1)}%` : score.toFixed(2));
-      add(plot, 'text', {x: x[i], y: base + 21}, point.effort);
+    points.forEach(({success, effort}, i) => {
+      add(plot, 'circle', {cx: x[i], cy: y(success), r: 5, fill: 'var(--a)', stroke: 'var(--bg)', 'stroke-width': 1.5});
+      add(plot, 'text', {x: x[i], y: y(success) - 15, class: 'score'}, `${success.toFixed(1)}%`);
+      add(plot, 'text', {x: x[i], y: base + 21}, effort);
     });
   }
 
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
-      draw();
-    });
-  }
-  controls.hidden = false;
   figure.querySelector('.chart').hidden = false;
   draw();
   figure.querySelector('.scores').classList.add('sr');
