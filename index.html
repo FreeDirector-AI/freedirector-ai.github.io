@@ -326,6 +326,7 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
 .ex-h .seg{align-self:center;margin-left:auto}
 .ex .tag{inset:10px auto auto 10px}
 .ex[data-mode=slide] .pb .tag{inset:10px 10px auto auto}
+:is(#op-relight,#op-repose){--ar:12/7}
 /* The effect and chase clips store two 7:4 panels in one file. */
 :is(#op-effect,.gallery .cmp){--ar:7/4}
 :is(#op-effect,.gallery .cmp) .pa video{object-position:left}
@@ -583,6 +584,7 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
   <a href="#op-remove" class="subsection">Position &amp; count</a>
   <a href="#op-look" class="subsection">Look &amp; effects</a>
   <a href="#op-replace" class="subsection">Replacement</a>
+  <a href="#op-relight" class="subsection">Lighting &amp; pose</a>
   <a href="#assets">Assets</a>
   <a href="#agents">Open-weight LLMs</a>
   <a href="#generated-edits" class="subsection">Generated clips</a>
@@ -700,6 +702,8 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
       <a class="chip" href="#op-effect">Effect</a>
       <a class="chip" href="#op-replace">Replace</a>
       <a class="chip" href="#op-replace-shape">Replace shape</a>
+      <a class="chip" href="#op-relight">Relight</a>
+      <a class="chip" href="#op-repose">Repose</a>
     </nav>
     <article class="ex cmp" id="op-remove" data-mode="split" data-map="assets/rerun2/media/clean/changes_cafe.mp4">
       <div class="ex-h"><h3>Remove</h3><p>the women behind</p></div>
@@ -762,6 +766,20 @@ h3{margin:0 0 12px;color:var(--t1);font-size:17px;line-height:1.3;font-weight:60
       <div class="cmp-media">
         <figure class="pane pa"><video src="assets/objects/takes/r2_src_lighthouse.mp4" muted loop playsinline preload="none" aria-label="Original"></video><span class="tag">Original</span></figure>
         <figure class="pane pb"><video src="assets/objects/takes/o1_lighthouse_windmill_t1.mp4" muted loop playsinline preload="none" aria-label="Edited"></video><span class="tag">Edited</span></figure>
+      </div>
+    </article>
+    <article class="ex cmp" id="op-relight" data-mode="split">
+      <div class="ex-h"><h3>Relight</h3><p>turn day into night as the car drives by</p></div>
+      <div class="cmp-media">
+        <figure class="pane pa"><video src="assets/operators/car-original.mp4" muted loop playsinline preload="none" aria-label="Original"></video><span class="tag">Original</span></figure>
+        <figure class="pane pb"><video src="assets/operators/car-edited.mp4" muted loop playsinline preload="none" aria-label="Edited"></video><span class="tag">Edited</span></figure>
+      </div>
+    </article>
+    <article class="ex cmp" id="op-repose" data-mode="split" data-map="assets/operators/camera-changes.mp4">
+      <div class="ex-h"><h3>Repose</h3><p>turn the red camera toward us (panel retouched)</p></div>
+      <div class="cmp-media">
+        <figure class="pane pa"><video src="assets/operators/camera-original.mp4" muted loop playsinline preload="none" aria-label="Original"></video><span class="tag">Original</span></figure>
+        <figure class="pane pb"><video src="assets/operators/camera-edited.mp4" muted loop playsinline preload="none" aria-label="Edited"></video><span class="tag">Edited</span></figure>
       </div>
     </article>
   </div>
